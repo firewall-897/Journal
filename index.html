@@ -64,48 +64,44 @@ const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>(
 const money=v=>(v<0?"-":"")+"$"+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const cls=v=>v>0?"g":v<0?"r":"",p2=n=>String(n).padStart(2,"0");
 
-/* ---------- New York Timezone Engine (America/New_York) ---------- */
-const NY_TZ="America/New_York";
-function nyParts(ms){
-  const parts=new Intl.DateTimeFormat("en-US",{timeZone:NY_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms));
-  const m={};parts.forEach(p=>m[p.type]=p.value);
-  return {y:+m.year,mo:+m.month,d:+m.day,h:+m.hour,mi:+m.minute,s:+m.second};
+/* ---------- Direct Wall-Clock NY Time (Preserves Existing Trades & 12-Hour Format) ---------- */
+// Since you already enter NY time directly, stored timestamps represent NY wall-clock time as-is (no +9h/+10h offset shift).
+function wallParts(ms){
+  const d=new Date(ms);
+  return {y:d.getFullYear(),mo:d.getMonth()+1,d:d.getDate(),h:d.getHours(),mi:d.getMinutes(),s:d.getSeconds()};
 }
+// Current live clock in New York (used for "Today" reset check & default time in Add Trade form)
+function nowNyMs(){
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const m={};parts.forEach(p=>m[p.type]=p.value);
+  return new Date(+m.year,+m.month-1,+m.day,+m.hour,+m.minute,+m.second).getTime();
+}
+// Prop firm trading day key (resets at 5:00 PM / 17:00 NY Time)
 function nyDayKey(ms){
-  const p=nyParts(ms);
+  const p=wallParts(ms);
   const dt=new Date(Date.UTC(p.y,p.mo-1,p.d));
   if(p.h>=17)dt.setUTCDate(dt.getUTCDate()+1);
   return dt.getUTCFullYear()+"-"+p2(dt.getUTCMonth()+1)+"-"+p2(dt.getUTCDate());
 }
+// Calendar date key (00:00 - 23:59 NY)
 function nyCalKey(ms){
-  const p=nyParts(ms);
+  const p=wallParts(ms);
   return p.y+"-"+p2(p.mo)+"-"+p2(p.d);
 }
-function nyInputToMs(val){
-  if(!val)return NaN;
-  const m=val.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
-  if(!m)return NaN;
-  const y=+m[1],mo=+m[2],d=+m[3],h=+m[4],mi=+m[5],s=+(m[6]||0);
-  let guess=Date.UTC(y,mo-1,d,h+5,mi,s);
-  for(let i=0;i<2;i++){
-    const p=nyParts(guess);
-    const asUtc=Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s);
-    const target=Date.UTC(y,mo-1,d,h,mi,s);
-    guess+=(target-asUtc);
-  }
-  return guess;
-}
-function nowNyInput(){
-  const p=nyParts(Date.now());
-  return `${p.y}-${p2(p.mo)}-${p2(p.d)}T${p2(p.h)}:${p2(p.mi)}`;
-}
-function fmtNyDate(ms){
-  const p=nyParts(ms);
+function fmtDate(ms){
+  const p=wallParts(ms);
   return `${p.y}-${p2(p.mo)}-${p2(p.d)}`;
 }
-function fmtNyTime(ms){
-  const p=nyParts(ms);
-  return `${p2(p.h)}:${p2(p.mi)}:${p2(p.s)}`;
+// 12-hour format (e.g., 09:35 AM / 02:15 PM)
+function fmtTime12(ms,withSec=false){
+  const p=wallParts(ms);
+  const ap=p.h>=12?"PM":"AM";
+  const h12=p.h%12||12;
+  return `${p2(h12)}:${p2(p.mi)}${withSec?":"+p2(p.s):""} ${ap}`;
+}
+function toInputVal(ms){
+  const p=wallParts(ms);
+  return `${p.y}-${p2(p.mo)}-${p2(p.d)}T${p2(p.h)}:${p2(p.mi)}`;
 }
 
 let U,db,A=[],T=[],sel="",tab="dash",cur=new Date(),ed="",calSel="",flt={sym:"",mood:"",setup:"",onlyRev:false};
@@ -175,7 +171,8 @@ function isTradeFollowed(t,rl){
 }
 function guardBanner(a,tl){
   const maxT=a.maxTrades||2;
-  const todayK=nyDayKey(Date.now());
+  const nyNow=nowNyMs();
+  const todayK=nyDayKey(nyNow);
   const todayTrades=tl.filter(t=>nyDayKey(t.close)==todayK);
   const cnt=todayTrades.length;
   const todayPnl=todayTrades.reduce((s,t)=>s+t.pnl,0);
@@ -185,7 +182,7 @@ function guardBanner(a,tl){
   if(cnt===maxT){
     return `<div class="alert warn"><div><b>⚠️ DAILY TRADE LIMIT REACHED (${cnt}/${maxT} trades today)</b><div style="font-size:13px;color:#f7d08a">You have taken your ${maxT} allowed trades for today (${money(todayPnl)}). Any extra trade now is emotional/revenge trading.</div></div><span class=badge>DONE FOR TODAY</span></div>`;
   }
-  return `<div class=panel style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span><b>Today (NY Session):</b> ${cnt} / ${maxT} trades used · Today P&L: <b class="${cls(todayPnl)}">${money(todayPnl)}</b></span><small style="color:var(--mut)">NY Time: ${fmtNyDate(Date.now())} ${fmtNyTime(Date.now()).slice(0,5)} (Resets 17:00 NY)</small></div>`;
+  return `<div class=panel style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span><b>Today (NY Session):</b> ${cnt} / ${maxT} trades used · Today P&L: <b class="${cls(todayPnl)}">${money(todayPnl)}</b></span><small style="color:var(--mut)">NY Time: ${fmtDate(nyNow)} ${fmtTime12(nyNow)} (Resets 5:00 PM NY)</small></div>`;
 }
 
 /* ---------- Views ---------- */
@@ -225,17 +222,17 @@ function eq(tl,size){if(!tl.length)return"<p>No trades yet. Import a CSV or add 
 function drawEq(){const el=$("#eqc");if(!el||!EQ)return;if(typeof LightweightCharts=="undefined"){el.textContent="The chart could not load. Check your internet connection and refresh.";return}
 const{tl,size}=EQ,s=[...tl].sort((a,b)=>a.close-b.close),off=ms=>Math.floor(ms/1000)-new Date(ms).getTimezoneOffset()*60;let b=size,prev=off(Math.min(s[0].open||s[0].close,s[0].close-60000));const d=[{time:prev,value:b}];
 s.forEach(t=>{const x=Math.max(off(t.close),prev+1);prev=x;d.push({time:x,value:b+=t.pnl})});
-CH=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:"transparent"},textColor:"#9aa7bd"},grid:{vertLines:{color:"rgba(255,255,255,.06)"},horzLines:{color:"rgba(255,255,255,.09)"}},rightPriceScale:{borderColor:"#2a3347"},timeScale:{borderColor:"#2a3347",timeVisible:true,secondsVisible:false},localization:{priceFormatter:v=>"$"+v.toLocaleString(undefined,{maximumFractionDigits:2})}});
+CH=LightweightCharts.createChart(el,{autoSize:true,layout:{background:{color:"transparent"},textColor:"#9aa7bd"},grid:{vertLines:{color:"rgba(255,255,255,.06)"},horzLines:{color:"rgba(255,255,255,.09)"}},rightPriceScale:{borderColor:"#2a3347"},timeScale:{borderColor:"#2a3347",timeVisible:true,secondsVisible:false},localization:{priceFormatter:v=>"$"+v.toLocaleString(undefined,{maximumFractionDigits:2}),timeFormatter:t=>{const d=new Date(t*1000);const h=d.getUTCHours(),m=p2(d.getUTCMinutes()),ap=h>=12?"PM":"AM",h12=h%12||12;return `${d.getUTCDate()} ${d.toLocaleString("en-US",{month:"short",timeZone:"UTC"})} ${p2(h12)}:${m} ${ap}`}}});
 const ser=CH.addAreaSeries({lineColor:"#4f8ff7",topColor:"rgba(79,143,247,.35)",bottomColor:"rgba(79,143,247,0)",lineWidth:2});ser.setData(d);ser.createPriceLine({price:size,color:"#9aa7bd",lineStyle:2,lineWidth:1,title:"Start"});CH.timeScale().fitContent();
-CH.subscribeCrosshairMove(p=>{const v=p.seriesData&&p.seriesData.get(ser);$("#eqv").textContent=v?"$"+v.value.toLocaleString(undefined,{maximumFractionDigits:2})+" · "+new Date(p.time*1000).toLocaleString([],{timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""})}
+CH.subscribeCrosshairMove(p=>{const v=p.seriesData&&p.seriesData.get(ser);if(!v){$("#eqv").textContent="";return}const d=new Date(p.time*1000),h=d.getUTCHours(),m=p2(d.getUTCMinutes()),ap=h>=12?"PM":"AM",h12=h%12||12;$("#eqv").textContent="$"+v.value.toLocaleString(undefined,{maximumFractionDigits:2})+" · "+d.toLocaleString("en-US",{timeZone:"UTC",day:"numeric",month:"short"})+" "+`${p2(h12)}:${m} ${ap}`})}
 const fit=a=>{a.style.height="auto";a.style.height=a.scrollHeight+"px"};
 function render(){try{CH&&CH.remove()}catch(e){}CH=null;render0();drawEq();document.querySelectorAll("textarea.nt").forEach(fit)}
 
 function consRule(a,tl){if(typeof a.cons!="number")return`<p>Consistency rule: <b>Nil</b></p>`;const by={};tl.forEach(t=>by[nyDayKey(t.close)]=(by[nyDayKey(t.close)]||0)+t.pnl);const net=tl.reduce((x,t)=>x+t.pnl,0),best=Math.max(0,...Object.values(by)),pc=net>0?best/net*100:0,p=Math.min(100,pc/a.cons*100);return `<div class=rule><div><span>Consistency (best NY day vs total profit)</span><b>${pc.toFixed(1)}% of ${a.cons}% allowed</b></div><div class=bar><i style="width:${p}%;background:${pc>a.cons?"var(--r)":p>75?"var(--ac)":"var(--g)"}"></i></div><small style="color:var(--mut)">Best day ${money(best)} of total profit ${money(Math.max(0,net))}</small></div>`}
 function rules(a,tl){const net=tl.reduce((x,t)=>x+t.pnl,0),bal=a.size+net;let pk=a.size,b=a.size;[...tl].sort((x,y)=>x.close-y.close).forEach(t=>pk=Math.max(pk,b+=t.pnl));
-const day=tl.filter(t=>nyDayKey(t.close)==nyDayKey(Date.now())).reduce((x,t)=>x+t.pnl,0),dd=Math.max(0,a.type=="trailing"?pk-bal:a.size-bal);
+const day=tl.filter(t=>nyDayKey(t.close)==nyDayKey(nowNyMs())).reduce((x,t)=>x+t.pnl,0),dd=Math.max(0,a.type=="trailing"?pk-bal:a.size-bal);
 const bar=(l,v,max,good)=>{if(!(max>0))return"";const p=max?Math.max(0,Math.min(100,v/max*100)):0;return `<div class=rule><div><span>${l}</span><b>${money(v)} of ${money(max)}</b></div><div class=bar><i style="width:${p}%;background:${good?"var(--g)":p>75?"var(--r)":"var(--ac)"}"></i></div></div>`};
-return `<p>Balance <b class="${cls(net)}">${money(bal)}</b> (${a.type=="trailing"?"trailing":"static"} drawdown)</p>`+bar("Profit target",Math.max(0,net),a.target,1)+bar("Daily loss used (NY 5PM reset)",Math.max(0,-day),a.daily)+bar("Max drawdown used",dd,a.dd)+consRule(a,tl)+`<small style="color:var(--mut)">All daily resets calculated on New York 17:00 (5 PM) server time.</small>`}
+return `<p>Balance <b class="${cls(net)}">${money(bal)}</b> (${a.type=="trailing"?"trailing":"static"} drawdown)</p>`+bar("Profit target",Math.max(0,net),a.target,1)+bar("Daily loss used (5:00 PM NY reset)",Math.max(0,-day),a.daily)+bar("Max drawdown used",dd,a.dd)+consRule(a,tl)+`<small style="color:var(--mut)">All daily resets calculated on 5:00 PM New York time.</small>`}
 
 /* ---------- Calendar (Click day to inspect trades) ---------- */
 function cal(a,tl){
@@ -292,7 +289,7 @@ const ruleList=()=>RL.split("\n").map(l=>l.replace(/^\d+\.\s*/,"").trim()).filte
 function saveRules(v){RL=v;clearTimeout(dq.rl);dq.rl=setTimeout(()=>base().collection("settings").doc("rules").set({text:v}).catch(e=>alert("Could not save rules: "+e.message)),400)}
 const rulesTab=()=>`<div class=panel><h3>My trading rules</h3><p style="color:var(--mut)">Write one rule per line. Press Enter for the next number. Every rule appears as an individual checkbox on each trade so you can see exactly which rule broke.</p><textarea class=nt rows=4 placeholder="1. Max 2 trades per day&#10;2. Wait for NY session confirmation&#10;3. Fixed risk per trade" style="max-width:560px;min-height:110px;overflow:hidden" onfocus="rf(this)" onkeydown="rk(event,this)" onblur="rb(this)" oninput="fit(this);saveRules(this.value)">${esc(RL)}</textarea></div>`;
 
-/* ---------- Add / Edit / Delete Trade (NY Time) ---------- */
+/* ---------- Add / Edit / Delete Trade (Direct NY Wall-Clock Time) ---------- */
 function openTradeForm(id=""){
   editTrId=id;
   adding=true;
@@ -300,8 +297,9 @@ function openTradeForm(id=""){
 }
 function tradeForm(){
   const t=editTrId?T.find(x=>x.id==editTrId):null;
-  const defO=t?`${fmtNyDate(t.open||t.close)}T${fmtNyTime(t.open||t.close).slice(0,5)}`:nowNyInput();
-  const defC=t?`${fmtNyDate(t.close)}T${fmtNyTime(t.close).slice(0,5)}`:nowNyInput();
+  const nyNow=nowNyMs();
+  const defO=t?toInputVal(t.open||t.close):toInputVal(nyNow);
+  const defC=t?toInputVal(t.close):toInputVal(nyNow);
   return `<div class=panel><h3>${t?"Edit trade":"Add a trade"} (New York Time)</h3><div class=form>
     <label>Symbol<input id=ms placeholder="XAUUSD / NQ" value="${esc(t?t.sym:"")}"></label>
     <label>Side<select id=md><option${t&&t.side=="BUY"?" selected":""}>BUY</option><option${t&&t.side=="SELL"?" selected":""}>SELL</option></select></label>
@@ -319,7 +317,7 @@ function tradeForm(){
 }
 async function saveTrade(){
   const g=i=>$("#"+i).value;
-  const o=nyInputToMs(g("mo")),c=nyInputToMs(g("mc"));
+  const o=new Date(g("mo")).getTime(),c=new Date(g("mc")).getTime();
   const gr=parseFloat(g("mp")),cm=parseFloat(g("mm"))||0,sw=parseFloat(g("mw"))||0,risk=parseFloat(g("mr"))||0;
   if(!sel)return alert("Pick an account first.");
   if(!g("ms").trim())return alert("Enter the symbol, for example XAUUSD or NQ.");
@@ -386,7 +384,7 @@ function tradesTbl(a,tl){
       : `<input type=checkbox ${t.follow=="Followed"?"checked":""} onchange="note('${t.id}','follow',this.checked?'Followed':'')">`;
 
     return `<tr>
-      <td style="font-size:12px"><b>${fmtNyDate(t.close)}</b><br><span style="color:var(--mut)">${fmtNyTime(t.open||t.close).slice(0,5)} → ${fmtNyTime(t.close).slice(0,5)} (${held(t.close-t.open)})</span></td>
+      <td style="font-size:12px"><b>${fmtDate(t.close)}</b><br><span style="color:var(--mut)">${fmtTime12(t.open||t.close)} → ${fmtTime12(t.close)} (${held(t.close-t.open)})</span></td>
       <td><span class="badge${isOver?" rev":""}" title="Trade #${ord.num} of ${ord.tot} on this NY day">#${ord.num}</span></td>
       <td><b>${esc(t.sym)}</b><br><small style="color:var(--mut)">${t.side}${t.vol?" · "+(+t.vol):""}</small></td>
       ${t.past?'<td style="color:var(--mut)">-</td>':`<td><select style="min-width:125px" onchange="note('${t.id}','setup',this.value)">${opt(SETUPS,t.setup)}</select></td>`}
@@ -413,7 +411,7 @@ function dashHtml(a,tl){
   const si=stepInfo(a,tl);
   if(!si)return guardBanner(a,tl)+`<div class=panel>${rules(a,tl)}</div>${stats(a,tl)}<div class=panel>${eq(tl,a.size)}</div>`;
   const st=si.st,b={...a,size:st.size,target:st.target,daily:st.daily,dd:st.dd,type:st.dt,cons:st.cons};
-  return guardBanner(a,si.cur)+`<div class=panel><b>${si.fund?"Funded stage":"Step "+(si.i+1)+" of "+si.n}</b>${si.fund&&si.n?" (all steps passed)":""}${si.pass.map(p=>`<div class=g>✔ Step ${p.i+1} passed on ${fmtNyDate(p.time)}</div>`).join("")}</div><div class=panel>${rules(b,si.cur)}</div>${stats(a,si.cur)}<div class=panel>${eq(si.cur,st.size)}</div>`;
+  return guardBanner(a,si.cur)+`<div class=panel><b>${si.fund?"Funded stage":"Step "+(si.i+1)+" of "+si.n}</b>${si.fund&&si.n?" (all steps passed)":""}${si.pass.map(p=>`<div class=g>✔ Step ${p.i+1} passed on ${fmtDate(p.time)}</div>`).join("")}</div><div class=panel>${rules(b,si.cur)}</div>${stats(a,si.cur)}<div class=panel>${eq(si.cur,st.size)}</div>`;
 }
 
 function accForm(){const e=A.find(x=>x.id==ed)||{},k=kindVal(e);
