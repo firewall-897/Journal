@@ -1,49 +1,56 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scalp Journal</title>
+<title>Edge Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0f17;--s:rgba(20,26,38,.78);--ink:#e6ebf2;--mut:#8b96a8;--ln:#2a3344;--ac:#4f8ff7;--g:#3fcf8e;--r:#f26d6d}
+:root{color-scheme:dark;--bg:#0b0f17;--s:rgba(20,26,38,.82);--ink:#e6ebf2;--mut:#8b96a8;--ln:#2a3344;--ac:#4f8ff7;--g:#3fcf8e;--r:#f26d6d;--w:#f5a623}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg) url(bg/login.svg) center/cover fixed no-repeat;color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 body[data-tab=dash]{background-image:url(bg/dash.svg)}body[data-tab=cal]{background-image:url(bg/cal.svg)}body[data-tab=tr]{background-image:url(bg/tr.svg)}body[data-tab=acc]{background-image:url(bg/acc.svg)}
-.g{color:var(--g)}.r{color:var(--r)}
-header{background:rgba(10,14,22,.75);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);color:var(--ink);padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.g{color:var(--g)}.r{color:var(--r)}.w{color:var(--w)}
+header{background:rgba(10,14,22,.78);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);color:var(--ink);padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 header b{font:italic 700 21px "Playfair Display",Georgia,serif;margin-right:auto;letter-spacing:.3px}
-main{max-width:980px;margin:0 auto;padding:14px}
+main{max-width:1120px;margin:0 auto;padding:14px}
 nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 button,select,input,textarea{font:inherit;padding:8px 12px;border:1px solid var(--ln);border-radius:6px;background:var(--s);color:var(--ink)}
 button{background:var(--ac);color:#fff;border-color:var(--ac);cursor:pointer}
 button.ghost{background:var(--s);color:var(--ink);border-color:var(--ln)}
 button.on{background:var(--ink);border-color:var(--ink);color:#0b0f17}
-button.sm{padding:4px 10px;font-size:13px}
+button.sm{padding:4px 9px;font-size:12px}
+button.del{background:rgba(242,109,109,.15);border-color:rgba(242,109,109,.4);color:#f7a0a0}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .box{max-width:350px;margin:12vh auto;background:var(--s);backdrop-filter:blur(14px);border:1px solid var(--ln);padding:26px;border-radius:14px;display:grid;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .brand{margin:0;text-align:center;font:italic 700 40px/1.1 "Playfair Display",Georgia,serif;background:linear-gradient(90deg,#f4c27a,#f7e3c0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{margin:0 0 8px;text-align:center;color:var(--mut);font-size:13px;letter-spacing:4px;text-transform:uppercase}
 .panel{background:var(--s);backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:12px}
+.alert{background:rgba(242,109,109,.14);border:1px solid rgba(242,109,109,.45);border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.alert.warn{background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.45)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px}
 .tiles div{background:var(--s);backdrop-filter:blur(10px);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
-.tiles small{color:var(--mut);display:block}.tiles b{font-size:19px}
+.tiles small{color:var(--mut);display:block;font-size:12px}.tiles b{font-size:18px}
 .rule{margin:8px 0}.rule>div:first-child{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .bar{height:9px;background:#0b0f17;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
-.eq{width:100%;height:auto}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal i{font-style:normal;color:var(--mut);text-align:center}
-.cal u{text-decoration:none;min-height:66px;border:1px solid var(--ln);border-radius:6px;padding:3px 5px;font-size:13px}
+.cal i{font-style:normal;color:var(--mut);text-align:center;font-size:13px}
+.cal u{text-decoration:none;min-height:68px;border:1px solid var(--ln);border-radius:6px;padding:4px 6px;font-size:13px;transition:.15s}
+.cal u.has{cursor:pointer}.cal u.has:hover{border-color:var(--ac)}.cal u.sel{outline:2px solid var(--ac)}
 .cal small{display:block;font-size:11px;font-weight:600}
 .gb{background:rgba(63,207,142,.16);color:#7ee2b4}.rb{background:rgba(242,109,109,.16);color:#f7a0a0}
 .accs td:last-child{text-align:right}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
-th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--ln)}th{color:var(--mut);font-weight:600}
-td input,td select,td textarea{padding:4px 6px;width:100%}
-td input[type=checkbox]{width:auto;min-width:0;padding:0}
-td textarea{min-width:280px;resize:vertical;display:block;overflow:hidden;white-space:pre-wrap;line-height:1.4}td input{min-width:150px}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+td input,td select,td textarea{padding:4px 6px;width:100%;font-size:13px}
+td input[type=checkbox]{width:auto;min-width:0;padding:0;margin:0}
+td textarea{min-width:220px;resize:vertical;display:block;overflow:hidden;white-space:pre-wrap;line-height:1.4}
+.rlist{display:flex;flex-direction:column;gap:3px;min-width:155px;white-space:normal;font-size:12px}
+.rlist label{display:flex;align-items:flex-start;gap:5px;cursor:pointer;color:var(--ink)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .form label{display:grid;gap:2px;color:var(--mut);font-size:13px}
+.badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;background:rgba(255,255,255,.08)}
+.badge.rev{background:rgba(242,109,109,.2);color:#f7a0a0}
 </style></head>
 <body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -51,17 +58,67 @@ td textarea{min-width:280px;resize:vertical;display:block;overflow:hidden;white-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* PASTE YOUR FIREBASE CONFIG VALUES BETWEEN THE QUOTES */
 const FB={apiKey:"AIzaSyAk-9KTe8KoAwGc15iA__SzCLyEI0_PiwE",authDomain:"trading-journal-8266d.firebaseapp.com",projectId:"trading-journal-8266d",appId:"1:297230429703:web:664a301491e4b71f6984a2"};
 
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const money=v=>(v<0?"-":"")+"$"+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const cls=v=>v>0?"g":v<0?"r":"",p2=n=>String(n).padStart(2,"0");
-const key=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())};
-let U,db,A=[],T=[],sel="",tab="dash",cur=new Date(),ed="";
+
+/* ---------- New York Timezone Engine (America/New_York) ---------- */
+const NY_TZ="America/New_York";
+function nyParts(ms){
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:NY_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ms));
+  const m={};parts.forEach(p=>m[p.type]=p.value);
+  return {y:+m.year,mo:+m.month,d:+m.day,h:+m.hour,mi:+m.minute,s:+m.second};
+}
+// Prop firm trading day key in NY Time (resets at 17:00 / 5:00 PM NY Time)
+function nyDayKey(ms){
+  const p=nyParts(ms);
+  const dt=new Date(Date.UTC(p.y,p.mo-1,p.d));
+  if(p.h>=17)dt.setUTCDate(dt.getUTCDate()+1);
+  return dt.getUTCFullYear()+"-"+p2(dt.getUTCMonth()+1)+"-"+p2(dt.getUTCDate());
+}
+// Calendar date key in NY Time (00:00 - 23:59 NY)
+function nyCalKey(ms){
+  const p=nyParts(ms);
+  return p.y+"-"+p2(p.mo)+"-"+p2(p.d);
+}
+// Convert NY wall-clock string (YYYY-MM-DDTHH:mm) to accurate UTC epoch ms
+function nyInputToMs(val){
+  if(!val)return NaN;
+  const m=val.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if(!m)return NaN;
+  const y=+m[1],mo=+m[2],d=+m[3],h=+m[4],mi=+m[5],s=+(m[6]||0);
+  let guess=Date.UTC(y,mo-1,d,h+5,mi,s); // initial EST guess
+  for(let i=0;i<2;i++){
+    const p=nyParts(guess);
+    const asUtc=Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s);
+    const target=Date.UTC(y,mo-1,d,h,mi,s);
+    guess+=(target-asUtc);
+  }
+  return guess;
+}
+function nowNyInput(){
+  const p=nyParts(Date.now());
+  return `${p.y}-${p2(p.mo)}-${p2(p.d)}T${p2(p.h)}:${p2(p.mi)}`;
+}
+function fmtNyDate(ms){
+  const p=nyParts(ms);
+  return `${p.y}-${p2(p.mo)}-${p2(p.d)}`;
+}
+function fmtNyTime(ms){
+  const p=nyParts(ms);
+  return `${p2(p.h)}:${p2(p.mi)}:${p2(p.s)}`;
+}
+
+let U,db,A=[],T=[],sel="",tab="dash",cur=new Date(),ed="",calSel="",flt={sym:"",mood:"",setup:"",onlyRev:false};
 
 /* ---------- CSV reading (Match Trader, MT5, Tradovate) ---------- */
-function csv(t){const r=[];let row=[],c="",q=0;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==','||ch==';'&&0){row.push(c);c=""}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=""}else c+=ch}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.join("").trim())}
+function csv(t){const r=[];let row=[],c="",q=0;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==','||ch==';'&&0){row.push(c);c=""}else if(ch=='
+'||ch=='
+'){if(ch=='
+'&&t[i+1]=='
+')i++;row.push(c);r.push(row);row=[];c=""}else c+=ch}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.join("").trim())}
 function num(s){s=String(s||"").trim();const neg=/^\(.*\)$/.test(s)||s.startsWith("-");const v=parseFloat(s.replace(/[^0-9.]/g,""))||0;return neg?-v:v}
 function dt(s,df){s=(s||"").trim();let m=s.match(/^(\d{4})[.\-\/](\d\d)[.\-\/](\d\d)[ T]?(\d\d)?:?(\d\d)?:?(\d\d)?/);if(m)return new Date(+m[1],m[2]-1,+m[3],+m[4]||0,+m[5]||0,+m[6]||0).getTime();m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})[ ,]*(\d{1,2})?:?(\d\d)?:?(\d\d)?/);if(!m)return null;let a=+m[1],b=+m[2];if(a>12)df=1;else if(b>12)df=0;return new Date(+m[3],(df?b:a)-1,df?a:b,+m[4]||0,+m[5]||0,+m[6]||0).getTime()}
 function map(rows){
@@ -84,10 +141,10 @@ if(!FB.apiKey){$("#app").innerHTML='<div class=box><h2>Almost there</h2><p>Open 
 else{firebase.initializeApp(FB);db=firebase.firestore();firebase.auth().onAuthStateChanged(async u=>{U=u;u?await load():login()})}
 const base=()=>db.collection("users").doc(U.uid);
 async function load(){const[a,t,rs]=await Promise.all([base().collection("accounts").get(),base().collection("trades").get(),base().collection("settings").doc("rules").get().catch(()=>null)]);RL=rs&&rs.exists?(rs.data().text||""):"";A=a.docs.map(d=>({...d.data(),id:d.id}));T=t.docs.map(d=>({...d.data(),id:d.id}));if(!A.find(x=>x.id==sel))sel=A[0]?.id||"";if(!A.length)tab="acc";render()}
-function login(){document.body.dataset.tab="login";$("#app").innerHTML=`<div class=box><h1 class=brand>Scalp Journal</h1><p class=sub>Login</p><input id=em type=email placeholder=Email autocomplete=username><input id=pw type=password placeholder=Password autocomplete=current-password><button onclick="auth(0)">Sign in</button><button class=ghost onclick="auth(1)">Create account</button><p id=err class=r></p></div>`}
+function login(){document.body.dataset.tab="login";$("#app").innerHTML=`<div class=box><h1 class=brand>Edge Journal</h1><p class=sub>Login</p><input id=em type=email placeholder=Email autocomplete=username><input id=pw type=password placeholder=Password autocomplete=current-password><button onclick="auth(0)">Sign in</button><button class=ghost onclick="auth(1)">Create account</button><p id=err class=r></p></div>`}
 async function auth(n){try{const a=firebase.auth(),e=$("#em").value,p=$("#pw").value;n?await a.createUserWithEmailAndPassword(e,p):await a.signInWithEmailAndPassword(e,p)}catch(x){$("#err").textContent=x.message}}
 const cs=s=>{s=s.trim().replace(/%/g,"");if(!s||/^(nil|none|no|n\/a|na|-)$/i.test(s))return"Nil";const n=+s;return n>0&&n<=100?n:null};
-async function addAcc(){const g=i=>$("#"+i).value,k=g("ak"),n=nSteps(k),a={name:g("an").trim(),kind:k},S=[],col=j=>({size:+g("s"+j+"b"),target:j==3?0:+g("s"+j+"t"),daily:+g("s"+j+"d"),dd:+g("s"+j+"m"),dt:g("s"+j+"y"),cons:cs(g("s"+j+"c"))});
+async function addAcc(){const g=i=>$("#"+i).value,k=g("ak"),n=nSteps(k),maxT=Math.max(1,parseInt(g("amt"))||2),a={name:g("an").trim(),kind:k,maxTrades:maxT},S=[],col=j=>({size:+g("s"+j+"b"),target:j==3?0:+g("s"+j+"t"),daily:+g("s"+j+"d"),dd:+g("s"+j+"m"),dt:g("s"+j+"y"),cons:cs(g("s"+j+"c"))});
 for(let j=0;j<n;j++)S.push(col(j));S.push(col(3));if(!a.name)return alert("Add an account name.");
 for(let i=0;i<S.length;i++){const s=S[i],l=i<n?"Step "+(i+1):"Funded stage";if(!(s.size>0))return alert(l+": enter the starting balance.");if(i<n&&!(s.target>0))return alert(l+": enter the profit target.");if(s.cons===null)return alert(l+": consistency must be a percent between 1 and 100, or Nil.")}
 a.stages=S;Object.assign(a,{size:S[0].size,target:S[0].target,daily:S[0].daily,dd:S[0].dd,type:S[0].dt,cons:S[0].cons});
@@ -96,20 +153,89 @@ const editAcc=id=>{ed=id;sel=id;tab="acc";render();$("#an").focus()},cancelEd=()
 async function delAcc(id){if(id)sel=id;const a=A.find(x=>x.id==sel);if(!a||!confirm(`Delete "${a.name}" and all its trades?`))return;if(ed==sel)ed="";const col=base().collection("trades");for(const t of T.filter(t=>t.acc==sel))await col.doc(t.id).delete();await base().collection("accounts").doc(sel).delete();sel="";await load()}
 async function readText(f){const b=new Uint8Array(await f.arrayBuffer());return new TextDecoder(b[0]==255&&b[1]==254?"utf-16le":b[0]==254&&b[1]==255?"utf-16be":"utf-8").decode(b)}
 function mtHtml(txt){const d=new DOMParser().parseFromString(txt,"text/html"),out=[];let on=0;
-for(const tr of d.querySelectorAll("tr")){const r=[...tr.children].map(c=>c.textContent.replace(/\u00a0/g," ").trim());
+for(const tr of d.querySelectorAll("tr")){const r=[...tr.children].map(c=>c.textContent.replace(/ /g," ").trim());
 if(r[0]=="Time"&&r[1]=="Position"){on=1;continue}if(!on)continue;
 if(!/^\d{4}[.\-]\d\d[.\-]\d\d/.test(r[0])||!/^\d+$/.test(r[1]||"")||r.length<12){if(out.length)break;continue}
 const n=r.length,vi=r.findIndex((x,i)=>i>3&&x!==""),o=dt(r[0],1),c=dt(r[n-5],1),gr=num(r[n-1]),sw=num(r[n-2]),cm=num(r[n-3]),pnl=gr+cm+sw;if(!c)continue;
 out.push({id:(r[1]+"_"+c+"_"+Math.round(pnl*100)).replace(/[^\w-]/g,"_"),sym:r[2],side:/sell/i.test(r[3])?"SELL":"BUY",vol:num(r[vi]),open:o||c,close:c,pnl,gr,op:num(r[vi+1]),cp:num(r[n-4]),cm,sw})}
 return out}
-async function imp(inp,past){const f=inp.files[0];if(!f)return;if(!sel)return alert("Create an account first.");const txt=await readText(f),isH=/<table/i.test(txt.slice(0,6000)),R=isH?[]:csv(txt.replace(/^\uFEFF/,"")),L=isH?mtHtml(txt):map(R),nr=isH?L.length:R.length-1;if(!L.length)return alert("No closed trades found in this file. For MT5, save the Trade History Report as HTML and make sure it includes the Positions section.");const col=base().collection("trades");for(let i=0;i<L.length;i+=400){const b=db.batch();L.slice(i,i+400).forEach(t=>b.set(col.doc(sel+"_"+t.id),{...t,acc:sel,...(past?{past:true}:{})},{merge:true}));await b.commit()}inp.value="";const sm=k=>L.reduce((x,t)=>x+t[k],0);alert(L.length+" trades imported"+(past?" as past trades":"")+" from "+nr+" rows ("+(nr-L.length)+" skipped).\nProfit column: "+money(sm("gr"))+"\nCommission: "+money(sm("cm"))+"\nSwap: "+money(sm("sw"))+"\nNet total: "+money(sm("pnl"))+"\nCompare these with your prop firm.");await load()}
-async function note(id,k,v){const t=T.find(x=>x.id==id);t[k]=v;await base().collection("trades").doc(id).update({[k]:v})}
+async function imp(inp,past){const f=inp.files[0];if(!f)return;if(!sel)return alert("Create an account first.");const txt=await readText(f),isH=/<table/i.test(txt.slice(0,6000)),R=isH?[]:csv(txt.replace(/^﻿/,"")),L=isH?mtHtml(txt):map(R),nr=isH?L.length:R.length-1;if(!L.length)return alert("No closed trades found in this file. For MT5, save the Trade History Report as HTML and make sure it includes the Positions section.");const col=base().collection("trades");for(let i=0;i<L.length;i+=400){const b=db.batch();L.slice(i,i+400).forEach(t=>b.set(col.doc(sel+"_"+t.id),{...t,acc:sel,...(past?{past:true}:{})},{merge:true}));await b.commit()}inp.value="";const sm=k=>L.reduce((x,t)=>x+t[k],0);alert(L.length+" trades imported"+(past?" as past trades":"")+" from "+nr+" rows ("+(nr-L.length)+" skipped).
+Profit column: "+money(sm("gr"))+"
+Commission: "+money(sm("cm"))+"
+Swap: "+money(sm("sw"))+"
+Net total: "+money(sm("pnl"))+"
+Compare these with your prop firm.");await load()}
+async function note(id,k,v){const t=T.find(x=>x.id==id);if(t)t[k]=v;await base().collection("trades").doc(id).update({[k]:v})}
+
+/* ---------- Discipline & Overtrading Analytics ---------- */
+function getDailyGroups(tl){
+  const by={};
+  [...tl].sort((a,b)=>a.close-b.close).forEach(t=>{
+    const k=nyDayKey(t.close);
+    if(!by[k])by[k]=[];
+    by[k].push(t);
+  });
+  return by;
+}
+function isTradeFollowed(t,rl){
+  if(t.past)return false;
+  if(Array.isArray(t.rules)){
+    if(!rl.length)return t.rules.length>0;
+    return rl.every((_,i)=>t.rules.includes(i));
+  }
+  return t.follow=="Followed"; // backwards compatibility with old data
+}
+function guardBanner(a,tl){
+  const maxT=a.maxTrades||2;
+  const todayK=nyDayKey(Date.now());
+  const todayTrades=tl.filter(t=>nyDayKey(t.close)==todayK);
+  const cnt=todayTrades.length;
+  const todayPnl=todayTrades.reduce((s,t)=>s+t.pnl,0);
+  if(cnt>maxT){
+    return `<div class=alert><div><b>🚨 REVENGE / OVERTRADING ALERT (${cnt}/${maxT} trades today)</b><div style="font-size:13px;color:#f7a0a0">You exceeded your daily limit of ${maxT} trades. Today's P&L: <b>${money(todayPnl)}</b>. Close your charts immediately.</div></div><span class="badge rev">LIMIT EXCEEDED</span></div>`;
+  }
+  if(cnt===maxT){
+    return `<div class="alert warn"><div><b>⚠️ DAILY TRADE LIMIT REACHED (${cnt}/${maxT} trades today)</b><div style="font-size:13px;color:#f7d08a">You have taken your ${maxT} allowed trades for today (${money(todayPnl)}). Any extra trade now is emotional/revenge trading.</div></div><span class=badge>DONE FOR TODAY</span></div>`;
+  }
+  return `<div class=panel style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span><b>Today (NY Session):</b> ${cnt} / ${maxT} trades used · Today P&L: <b class="${cls(todayPnl)}">${money(todayPnl)}</b></span><small style="color:var(--mut)">NY Time: ${fmtNyDate(Date.now())} ${fmtNyTime(Date.now()).slice(0,5)} (Resets 17:00 NY)</small></div>`;
+}
 
 /* ---------- Views ---------- */
-function stats(tl){const fo=tl.filter(t=>!t.past),fy=fo.filter(t=>t.follow=="Followed").length;const by={};tl.forEach(t=>{const d=key(t.close);by[d]=(by[d]||0)+t.pnl});const dv=Object.values(by);const w=tl.filter(t=>t.pnl>0),l=tl.filter(t=>t.pnl<0),gw=w.reduce((a,t)=>a+t.pnl,0),gl=-l.reduce((a,t)=>a+t.pnl,0),net=gw-gl,n=tl.length;
-return `<div class=tiles><div><small>Net P&L</small><b class="${cls(net)}">${money(net)}</b></div><div><small>Trades</small><b>${n}</b></div><div><small>Win rate</small><b>${n?Math.round(w.length/n*100):0}%</b></div><div><small>Profit factor</small><b>${gl?(gw/gl).toFixed(2):w.length?"∞":"0"}</b></div><div><small>Avg win / loss</small><b>${money(w.length?gw/w.length:0)} / ${money(l.length?-gl/l.length:0)}</b></div><div><small>Best / worst trade</small><b>${money(n?Math.max(...tl.map(t=>t.pnl)):0)} / ${money(n?Math.min(...tl.map(t=>t.pnl)):0)}</b></div><div><small>Rules followed</small><b>${fo.length?Math.round(fy/fo.length*100)+"% ("+fy+"/"+fo.length+")":"-"}</b></div><div><small>Best / worst day</small><b>${money(dv.length?Math.max(...dv):0)} / ${money(dv.length?Math.min(...dv):0)}</b></div></div>`}
+function stats(a,tl){
+  const rl=ruleList();
+  const maxT=a.maxTrades||2;
+  const fo=tl.filter(t=>!t.past),fy=fo.filter(t=>isTradeFollowed(t,rl)).length;
+  const by=getDailyGroups(tl);
+  const dv=Object.values(by).map(arr=>arr.reduce((s,t)=>s+t.pnl,0));
+
+  // Disciplined Days (<= maxTrades) vs Overtrade/Revenge Days (> maxTrades)
+  let discPnl=0,discDays=0,revPnl=0,revDays=0;
+  Object.values(by).forEach(arr=>{
+    const sum=arr.reduce((s,t)=>s+t.pnl,0);
+    if(arr.length<=maxT){discPnl+=sum;discDays++;}
+    else{revPnl+=sum;revDays++;}
+  });
+
+  // Average R multiple for trades that have risk set
+  const rTrades=tl.filter(t=>t.risk>0);
+  const avgR=rTrades.length?(rTrades.reduce((s,t)=>s+(t.pnl/t.risk),0)/rTrades.length):null;
+
+  const w=tl.filter(t=>t.pnl>0),l=tl.filter(t=>t.pnl<0),gw=w.reduce((x,t)=>x+t.pnl,0),gl=-l.reduce((x,t)=>x+t.pnl,0),net=gw-gl,n=tl.length;
+  return `<div class=tiles>
+    <div><small>Net P&L</small><b class="${cls(net)}">${money(net)}</b></div>
+    <div><small>Trades / Win Rate</small><b>${n} · ${n?Math.round(w.length/n*100):0}%</b></div>
+    <div><small>Profit Factor</small><b>${gl?(gw/gl).toFixed(2):w.length?"∞":"0"}</b></div>
+    <div><small>Avg R:R (${rTrades.length} tagged)</small><b class="${avgR==null?"":cls(avgR)}">${avgR==null?"-":(avgR>=0?"+":"")+avgR.toFixed(2)+"R"}</b></div>
+    <div><small>1–${maxT} Trade Days (${discDays}d)</small><b class="${cls(discPnl)}">${money(discPnl)}</b></div>
+    <div><small>${maxT+1}+ Revenge Days (${revDays}d)</small><b class="${cls(revPnl)}">${money(revPnl)}</b></div>
+    <div><small>Avg Win / Loss</small><b>${money(w.length?gw/w.length:0)} / ${money(l.length?-gl/l.length:0)}</b></div>
+    <div><small>Rules Followed</small><b>${fo.length?Math.round(fy/fo.length*100)+"% ("+fy+"/"+fo.length+")":"-"}</b></div>
+    <div><small>Best / Worst Day</small><b>${money(dv.length?Math.max(...dv):0)} / ${money(dv.length?Math.min(...dv):0)}</b></div>
+  </div>`;
+}
+
 let CH,EQ;
-function eq(tl,size){if(!tl.length)return"<p>No trades yet. Import a CSV to see your equity curve.</p>";EQ={tl,size};return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><button class=ghost onclick="CH&&CH.timeScale().fitContent()">Fit all</button><button class=ghost onclick="CH&&CH.priceScale('right').applyOptions({autoScale:true})">Reset height</button><b id=eqv style="margin-left:auto"></b></div><div id=eqc style="height:340px"></div><small style="color:var(--mut)">Scroll or pinch to zoom, drag to move, drag the numbers on the right to stretch.</small>`}
+function eq(tl,size){if(!tl.length)return"<p>No trades yet. Import a CSV or add a trade to see your equity curve.</p>";EQ={tl,size};return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px"><button class=ghost onclick="CH&&CH.timeScale().fitContent()">Fit all</button><button class=ghost onclick="CH&&CH.priceScale('right').applyOptions({autoScale:true})">Reset height</button><b id=eqv style="margin-left:auto"></b></div><div id=eqc style="height:320px"></div><small style="color:var(--mut)">Scroll or pinch to zoom, drag to move, drag the numbers on the right to stretch.</small>`}
 function drawEq(){const el=$("#eqc");if(!el||!EQ)return;if(typeof LightweightCharts=="undefined"){el.textContent="The chart could not load. Check your internet connection and refresh.";return}
 const{tl,size}=EQ,s=[...tl].sort((a,b)=>a.close-b.close),off=ms=>Math.floor(ms/1000)-new Date(ms).getTimezoneOffset()*60;let b=size,prev=off(Math.min(s[0].open||s[0].close,s[0].close-60000));const d=[{time:prev,value:b}];
 s.forEach(t=>{const x=Math.max(off(t.close),prev+1);prev=x;d.push({time:x,value:b+=t.pnl})});
@@ -118,44 +244,205 @@ const ser=CH.addAreaSeries({lineColor:"#4f8ff7",topColor:"rgba(79,143,247,.35)",
 CH.subscribeCrosshairMove(p=>{const v=p.seriesData&&p.seriesData.get(ser);$("#eqv").textContent=v?"$"+v.value.toLocaleString(undefined,{maximumFractionDigits:2})+" · "+new Date(p.time*1000).toLocaleString([],{timeZone:"UTC",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""})}
 const fit=a=>{a.style.height="auto";a.style.height=a.scrollHeight+"px"};
 function render(){try{CH&&CH.remove()}catch(e){}CH=null;render0();drawEq();document.querySelectorAll("textarea.nt").forEach(fit)}
-function consRule(a,tl){if(typeof a.cons!="number")return`<p>Consistency rule: <b>Nil</b></p>`;const by={};tl.forEach(t=>by[key(t.close)]=(by[key(t.close)]||0)+t.pnl);const net=tl.reduce((x,t)=>x+t.pnl,0),best=Math.max(0,...Object.values(by)),pc=net>0?best/net*100:0,p=Math.min(100,pc/a.cons*100);return `<div class=rule><div><span>Consistency (best day vs total profit)</span><b>${pc.toFixed(1)}% of ${a.cons}% allowed</b></div><div class=bar><i style="width:${p}%;background:${pc>a.cons?"var(--r)":p>75?"var(--ac)":"var(--g)"}"></i></div><small style="color:var(--mut)">Best day ${money(best)} of total profit ${money(Math.max(0,net))}</small></div>`}
+
+function consRule(a,tl){if(typeof a.cons!="number")return`<p>Consistency rule: <b>Nil</b></p>`;const by={};tl.forEach(t=>by[nyDayKey(t.close)]=(by[nyDayKey(t.close)]||0)+t.pnl);const net=tl.reduce((x,t)=>x+t.pnl,0),best=Math.max(0,...Object.values(by)),pc=net>0?best/net*100:0,p=Math.min(100,pc/a.cons*100);return `<div class=rule><div><span>Consistency (best NY day vs total profit)</span><b>${pc.toFixed(1)}% of ${a.cons}% allowed</b></div><div class=bar><i style="width:${p}%;background:${pc>a.cons?"var(--r)":p>75?"var(--ac)":"var(--g)"}"></i></div><small style="color:var(--mut)">Best day ${money(best)} of total profit ${money(Math.max(0,net))}</small></div>`}
 function rules(a,tl){const net=tl.reduce((x,t)=>x+t.pnl,0),bal=a.size+net;let pk=a.size,b=a.size;[...tl].sort((x,y)=>x.close-y.close).forEach(t=>pk=Math.max(pk,b+=t.pnl));
-const day=tl.filter(t=>key(t.close)==key(Date.now())).reduce((x,t)=>x+t.pnl,0),dd=Math.max(0,a.type=="trailing"?pk-bal:a.size-bal);
+const day=tl.filter(t=>nyDayKey(t.close)==nyDayKey(Date.now())).reduce((x,t)=>x+t.pnl,0),dd=Math.max(0,a.type=="trailing"?pk-bal:a.size-bal);
 const bar=(l,v,max,good)=>{if(!(max>0))return"";const p=max?Math.max(0,Math.min(100,v/max*100)):0;return `<div class=rule><div><span>${l}</span><b>${money(v)} of ${money(max)}</b></div><div class=bar><i style="width:${p}%;background:${good?"var(--g)":p>75?"var(--r)":"var(--ac)"}"></i></div></div>`};
-return `<p>Balance <b class="${cls(net)}">${money(bal)}</b> (${a.type=="trailing"?"trailing":"static"} drawdown)</p>`+bar("Profit target",Math.max(0,net),a.target,1)+bar("Daily loss used today",Math.max(0,-day),a.daily)+bar("Max drawdown used",dd,a.dd)+consRule(a,tl)+`<small style="color:var(--mut)">Based on closed trades only. Your firm's own dashboard is the final word.</small>`}
-function cal(tl){const y=cur.getFullYear(),m=cur.getMonth(),by={},cn={};tl.forEach(t=>{const k=key(t.close);by[k]=(by[k]||0)+t.pnl;cn[k]=(cn[k]||0)+1});const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
-let h=`<div class=nav><button class=ghost onclick="mv(-1)" aria-label="Previous month">‹</button><b>${cur.toLocaleString(undefined,{month:"long",year:"numeric"})}</b><button class=ghost onclick="mv(1)" aria-label="Next month">›</button></div><div class=cal>`+"MTWTFSS".split("").map(d=>`<i>${d}</i>`).join("");
-for(let i=0;i<first;i++)h+="<u></u>";for(let d=1;d<=n;d++){const k=y+"-"+p2(m+1)+"-"+p2(d),v=by[k],c=cn[k];h+=`<u class="${v==null?"":v>=0?"gb":"rb"}">${d}${v==null?"":`<small>${money(v)}</small><small style="font-weight:400">${c} trade${c>1?"s":""}</small>`}</u>`}return h+"</div>"}
+return `<p>Balance <b class="${cls(net)}">${money(bal)}</b> (${a.type=="trailing"?"trailing":"static"} drawdown)</p>`+bar("Profit target",Math.max(0,net),a.target,1)+bar("Daily loss used (NY 5PM reset)",Math.max(0,-day),a.daily)+bar("Max drawdown used",dd,a.dd)+consRule(a,tl)+`<small style="color:var(--mut)">All daily resets calculated on New York 17:00 (5 PM) server time.</small>`}
+
+/* ---------- Calendar (Click day to inspect trades) ---------- */
+function cal(a,tl){
+  const y=cur.getFullYear(),m=cur.getMonth(),by={},cn={},maxT=a.maxTrades||2;
+  tl.forEach(t=>{const k=nyCalKey(t.close);by[k]=(by[k]||0)+t.pnl;cn[k]=(cn[k]||0)+1});
+  const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let h=`<div class=nav><button class=ghost onclick="mv(-1)" aria-label="Previous month">‹</button><b>${cur.toLocaleString(undefined,{month:"long",year:"numeric"})} (NY Calendar)</b><button class=ghost onclick="mv(1)" aria-label="Next month">›</button></div><div class=cal>`+"MTWTFSS".split("").map(d=>`<i>${d}</i>`).join("");
+  for(let i=0;i<first;i++)h+="<u></u>";
+  for(let d=1;d<=n;d++){
+    const k=y+"-"+p2(m+1)+"-"+p2(d),v=by[k],c=cn[k];
+    const has=v!=null,isSel=calSel==k,over=c>maxT;
+    h+=`<u class="${!has?"":v>=0?"gb":"rb"}${has?" has":""}${isSel?" sel":""}" ${has?`onclick="calSel=calSel=='${k}'?'':'${k}';render()"`:""}>${d}${!has?"":`<small>${money(v)}</small><small style="font-weight:400">${c} trade${c>1?"s":""}${over?" ⚠️":""}</small>`}</u>`;
+  }
+  h+="</div><small style='color:var(--mut);display:block;margin-top:8px'>Click any active day to inspect its trades below. ⚠️ marks days with &gt;"+maxT+" trades.</small>";
+  if(calSel){
+    const dayTrades=tl.filter(t=>nyCalKey(t.close)==calSel);
+    h+=`<div style="margin-top:14px;border-top:1px solid var(--ln);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trades on ${calSel} (NY Time)</b><button class="ghost sm" onclick="calSel='';render()">Close</button></div>${tradesTbl(a,dayTrades)}</div>`;
+  }
+  return h;
+}
 const mv=n=>{cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()};
+
 const opt=(arr,v)=>`<option value="">-</option>`+arr.map(x=>`<option${x==v?" selected":""}>${x}</option>`).join("");
+const SETUPS=["NY Open","Liquidity Sweep","FVG / Imbalance","Breakout","Pullback / Trend","Reversal","News / CPI","Other"];
+const MOODS=["Calm","Confident","Patient","FOMO","Revenge","Fearful","Impatient","Bored"];
 const held=ms=>{if(!(ms>=1000))return"-";const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h}h ${p2(m)}m`:m?`${m}m ${p2(r)}s`:`${r}s`};
 const dq={};
 function sv(id,k,v){clearTimeout(dq[id+k]);dq[id+k]=setTimeout(()=>note(id,k,v).catch(e=>alert("Could not save: "+e.message)),400)}
 function shot(id,el,fin){const v=el.value.trim();if(v&&!/^https?:\/\//i.test(v)){if(fin){alert("Paste a full link that starts with https://");el.value=""}return}if(fin){clearTimeout(dq[id+"shot"]);note(id,"shot",v).then(render).catch(e=>alert("Could not save the link: "+e.message))}else sv(id,"shot",v)}
+
+/* ---------- Per-Rule Checkboxes ---------- */
+async function toggleRule(id,idx,checked){
+  const t=T.find(x=>x.id==id);if(!t)return;
+  const rl=ruleList();
+  let arr=Array.isArray(t.rules)?[...t.rules]:(t.follow=="Followed"?rl.map((_,i)=>i):[]);
+  if(checked&&!arr.includes(idx))arr.push(idx);
+  if(!checked)arr=arr.filter(x=>x!==idx);
+  arr.sort((a,b)=>a-b);
+  t.rules=arr;
+  const allOk=rl.length>0&&rl.every((_,i)=>arr.includes(i));
+  t.follow=allOk?"Followed":"";
+  try{
+    await base().collection("trades").doc(id).update({rules:arr,follow:t.follow});
+    render();
+  }catch(e){alert("Could not save rule: "+e.message)}
+}
+
+/* ---------- Rules Editor ---------- */
 const rf=a=>{if(!a.value){a.value="1. ";a.setSelectionRange(3,3)}};
-function rk(e,a){if(e.key!="Enter"||e.shiftKey)return;e.preventDefault();const p=a.selectionStart,n=a.value.slice(0,p).split("\n").length+1,s="\n"+n+". ";a.value=a.value.slice(0,p)+s+a.value.slice(p);a.setSelectionRange(p+s.length,p+s.length);fit(a);a.oninput&&a.oninput()}
-function rb(a){const L=a.value.split("\n").filter(l=>l.trim()&&!/^\d+\.\s*$/.test(l.trim())).map((l,i)=>(i+1)+". "+l.replace(/^\d+\.\s*/,""));a.value=L.join("\n");fit(a);a.oninput&&a.oninput()}
-let RL="",adding=false;
-const ruleList=()=>RL.split("\n").map(l=>l.replace(/^\d+\.\s*/,"").trim()).filter(Boolean);
+function rk(e,a){if(e.key!="Enter"||e.shiftKey)return;e.preventDefault();const p=a.selectionStart,n=a.value.slice(0,p).split("
+").length+1,s="
+"+n+". ";a.value=a.value.slice(0,p)+s+a.value.slice(p);a.setSelectionRange(p+s.length,p+s.length);fit(a);a.oninput&&a.oninput()}
+function rb(a){const L=a.value.split("
+").filter(l=>l.trim()&&!/^\d+\.\s*$/.test(l.trim())).map((l,i)=>(i+1)+". "+l.replace(/^\d+\.\s*/,""));a.value=L.join("
+");fit(a);a.oninput&&a.oninput()}
+let RL="",adding=false,editTrId="";
+const ruleList=()=>RL.split("
+").map(l=>l.replace(/^\d+\.\s*/,"").trim()).filter(Boolean);
 function saveRules(v){RL=v;clearTimeout(dq.rl);dq.rl=setTimeout(()=>base().collection("settings").doc("rules").set({text:v}).catch(e=>alert("Could not save rules: "+e.message)),400)}
-const rulesTab=()=>`<div class=panel><h3>My trading rules</h3><p style="color:var(--mut)">Write one rule per line. Press Enter for the next number. Each rule becomes a tick box under "Rules Followed" on your new trades.</p><textarea class=nt rows=4 placeholder="1. " style="max-width:560px;min-height:100px;overflow:hidden" onfocus="rf(this)" onkeydown="rk(event,this)" onblur="rb(this)" oninput="fit(this);saveRules(this.value)">${esc(RL)}</textarea></div>`;
-const nowL=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
-const manualForm=()=>`<div class=panel><h3>Add a trade manually</h3><div class=form><label>Symbol<input id=ms placeholder="XAUUSD"></label><label>Side<select id=md><option>BUY</option><option>SELL</option></select></label><label>Lots<input id=ml type=number step=any></label><label>Opened<input id=mo type=datetime-local value="${nowL()}"></label><label>Closed<input id=mc type=datetime-local value="${nowL()}"></label><label>Profit ($)<input id=mp type=number step=any></label><label>Commission ($, e.g. -0.08)<input id=mm type=number step=any></label><label>Swap ($)<input id=mw type=number step=any></label><label>Entry price<input id=me type=number step=any></label><label>Exit price<input id=mx type=number step=any></label></div><p><button onclick="addTrade()">Save trade</button> <button class=ghost onclick="adding=false;render()">Cancel</button></p></div>`;
-async function addTrade(){const g=i=>$("#"+i).value,o=new Date(g("mo")).getTime(),c=new Date(g("mc")).getTime(),gr=parseFloat(g("mp")),cm=parseFloat(g("mm"))||0,sw=parseFloat(g("mw"))||0;if(!sel)return alert("Pick an account first.");if(!g("ms").trim())return alert("Enter the symbol, for example XAUUSD.");if(!(o>0))return alert("Choose the opened date and time. Both the date and the time must be filled in.");if(!(c>0))return alert("Choose the closed date and time. Both the date and the time must be filled in.");if(isNaN(gr))return alert("Enter the profit as a number, for example 12.5 or -8.");if(c<o)return alert("Closed time must be after the opened time.");const id="m"+Date.now(),t={id,sym:g("ms").trim().toUpperCase(),side:g("md"),vol:parseFloat(g("ml"))||0,open:o,close:c,pnl:gr+cm+sw,gr,cm,sw,op:parseFloat(g("me"))||0,cp:parseFloat(g("mx"))||0,acc:sel,manual:true};try{await base().collection("trades").doc(sel+"_"+id).set(t)}catch(e){return alert("Could not save: "+e.message)}adding=false;await load()}
-function trades(tl){return `<p><button onclick="adding=!adding;render()">+ Add trade</button></p>${adding?manualForm():""}`+tradesTbl(tl)}
-function tradesTbl(tl){if(!tl.length)return"<p>No trades yet.</p>";return `<div class=scroll><table><tr><th>Opened</th><th>Closed</th><th>Held</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Net P&L</th><th>Felt</th><th>Rules Followed</th><th>Notes</th><th>Screenshot</th></tr>`+[...tl].sort((a,b)=>b.close-a.close).map(t=>`<tr><td style="font-size:13px" title="${new Date(t.open||t.close).toLocaleDateString()}">${new Date(t.open||t.close).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</td><td style="font-size:13px" title="${new Date(t.close).toLocaleDateString()}">${new Date(t.close).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</td><td>${held(t.close-t.open)}</td><td>${esc(t.sym)}</td><td>${t.side}</td><td>${t.vol?+t.vol:"-"}</td><td class="${cls(t.pnl)}">${money(t.pnl)}</td>${t.past?'<td style="color:var(--mut)">-</td>'.repeat(4):`<td><select style="min-width:130px" onchange="note('${t.id}','mood',this.value)">${opt(["Calm","Confident","FOMO","Revenge","Fearful","Bored"],t.mood)}</select></td><td style="text-align:center"><input type=checkbox title="${esc(ruleList().map((r,i)=>(i+1)+". "+r).join("\n"))}" ${t.follow=="Followed"?"checked":""} onchange="note('${t.id}','follow',this.checked?'Followed':'').catch(e=>alert('Could not save: '+e.message))"></td><td><textarea class=nt rows=1 placeholder="What happened?" oninput="fit(this);sv('${t.id}','note',this.value)" onchange="note('${t.id}','note',this.value)">${esc(t.note)}</textarea></td><td style="white-space:nowrap"><input value="${esc(t.shot)}" placeholder="Paste link" style="min-width:0;width:95px" oninput="shot('${t.id}',this)" onchange="shot('${t.id}',this,1)">${t.shot?` <a href="${esc(t.shot)}" target=_blank rel=noopener style="color:#4f8ff7">Open</a>`:""}</td>`}</tr>`).join("")+"</table></div>"}
+const rulesTab=()=>`<div class=panel><h3>My trading rules</h3><p style="color:var(--mut)">Write one rule per line. Press Enter for the next number. Every rule appears as an individual checkbox on each trade so you can see exactly which rule broke.</p><textarea class=nt rows=4 placeholder="1. Max 2 trades per day&#10;2. Wait for NY session confirmation&#10;3. Fixed risk per trade" style="max-width:560px;min-height:110px;overflow:hidden" onfocus="rf(this)" onkeydown="rk(event,this)" onblur="rb(this)" oninput="fit(this);saveRules(this.value)">${esc(RL)}</textarea></div>`;
+
+/* ---------- Add / Edit / Delete Trade (NY Time) ---------- */
+function openTradeForm(id=""){
+  editTrId=id;
+  adding=true;
+  render();
+}
+function tradeForm(){
+  const t=editTrId?T.find(x=>x.id==editTrId):null;
+  const defO=t?`${fmtNyDate(t.open||t.close)}T${fmtNyTime(t.open||t.close).slice(0,5)}`:nowNyInput();
+  const defC=t?`${fmtNyDate(t.close)}T${fmtNyTime(t.close).slice(0,5)}`:nowNyInput();
+  return `<div class=panel><h3>${t?"Edit trade":"Add a trade"} (New York Time)</h3><div class=form>
+    <label>Symbol<input id=ms placeholder="XAUUSD / NQ" value="${esc(t?t.sym:"")}"></label>
+    <label>Side<select id=md><option${t&&t.side=="BUY"?" selected":""}>BUY</option><option${t&&t.side=="SELL"?" selected":""}>SELL</option></select></label>
+    <label>Setup / Model<select id=mst>${opt(SETUPS,t?t.setup:"")}</select></label>
+    <label>Planned Risk ($)<input id=mr type=number step=any placeholder="e.g. 100" value="${t&&t.risk?t.risk:""}"></label>
+    <label>Lots / Contracts<input id=ml type=number step=any value="${t&&t.vol?t.vol:""}"></label>
+    <label>Opened (NY Time)<input id=mo type=datetime-local value="${defO}"></label>
+    <label>Closed (NY Time)<input id=mc type=datetime-local value="${defC}"></label>
+    <label>Gross Profit ($)<input id=mp type=number step=any value="${t?t.gr:""}"></label>
+    <label>Commission ($)<input id=mm type=number step=any value="${t&&t.cm?t.cm:""}"></label>
+    <label>Swap ($)<input id=mw type=number step=any value="${t&&t.sw?t.sw:""}"></label>
+    <label>Entry price<input id=me type=number step=any value="${t&&t.op?t.op:""}"></label>
+    <label>Exit price<input id=mx type=number step=any value="${t&&t.cp?t.cp:""}"></label>
+  </div><p><button onclick="saveTrade()">${t?"Update trade":"Save trade"}</button> <button class=ghost onclick="adding=false;editTrId='';render()">Cancel</button></p></div>`;
+}
+async function saveTrade(){
+  const g=i=>$("#"+i).value;
+  const o=nyInputToMs(g("mo")),c=nyInputToMs(g("mc"));
+  const gr=parseFloat(g("mp")),cm=parseFloat(g("mm"))||0,sw=parseFloat(g("mw"))||0,risk=parseFloat(g("mr"))||0;
+  if(!sel)return alert("Pick an account first.");
+  if(!g("ms").trim())return alert("Enter the symbol, for example XAUUSD or NQ.");
+  if(!(o>0))return alert("Choose the opened NY date and time.");
+  if(!(c>0))return alert("Choose the closed NY date and time.");
+  if(isNaN(gr))return alert("Enter the profit as a number, for example 150 or -75.");
+  if(c<o)return alert("Closed time must be after the opened time.");
+  const data={sym:g("ms").trim().toUpperCase(),side:g("md"),setup:g("mst"),risk,vol:parseFloat(g("ml"))||0,open:o,close:c,pnl:gr+cm+sw,gr,cm,sw,op:parseFloat(g("me"))||0,cp:parseFloat(g("mx"))||0,acc:sel,manual:true};
+  try{
+    if(editTrId){
+      await base().collection("trades").doc(editTrId).update(data);
+    }else{
+      const id="m"+Date.now();
+      await base().collection("trades").doc(sel+"_"+id).set({...data,id});
+    }
+  }catch(e){return alert("Could not save: "+e.message)}
+  adding=false;editTrId="";await load();
+}
+async function delTrade(id){
+  const t=T.find(x=>x.id==id);
+  if(!t||!confirm(`Delete ${t.sym} (${money(t.pnl)}) trade?`))return;
+  try{await base().collection("trades").doc(id).delete();await load()}
+  catch(e){alert("Could not delete: "+e.message)}
+}
+
+/* ---------- Trades Table & Filters ---------- */
+function trades(a,tl){
+  const syms=[...new Set(tl.map(t=>t.sym))].sort();
+  let filtered=tl;
+  if(flt.sym)filtered=filtered.filter(t=>t.sym==flt.sym);
+  if(flt.mood)filtered=filtered.filter(t=>t.mood==flt.mood);
+  if(flt.setup)filtered=filtered.filter(t=>t.setup==flt.setup);
+  if(flt.onlyRev){
+    const maxT=a.maxTrades||2;
+    const by=getDailyGroups(tl);
+    const revDays=new Set(Object.entries(by).filter(([_,arr])=>arr.length>maxT).map(([k])=>k));
+    filtered=filtered.filter(t=>revDays.has(nyDayKey(t.close)));
+  }
+  const fltBar=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    <button onclick="openTradeForm()">+ Add trade</button>
+    <select onchange="flt.sym=this.value;render()"><option value="">All Symbols</option>${syms.map(s=>`<option${flt.sym==s?" selected":""}>${esc(s)}</option>`).join("")}</select>
+    <select onchange="flt.setup=this.value;render()"><option value="">All Setups</option>${SETUPS.map(s=>`<option${flt.setup==s?" selected":""}>${s}</option>`).join("")}</select>
+    <select onchange="flt.mood=this.value;render()"><option value="">All Emotions</option>${MOODS.map(m=>`<option${flt.mood==m?" selected":""}>${m}</option>`).join("")}</select>
+    <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mut);cursor:pointer"><input type=checkbox ${flt.onlyRev?"checked":""} onchange="flt.onlyRev=this.checked;render()"> Overtrade days only</label>
+    ${(flt.sym||flt.setup||flt.mood||flt.onlyRev)?`<button class="ghost sm" onclick="flt={sym:'',mood:'',setup:'',onlyRev:false};render()">Reset</button>`:""}
+  </div>`;
+  return fltBar+(adding?tradeForm():"")+tradesTbl(a,filtered);
+}
+
+function tradesTbl(a,tl){
+  if(!tl.length)return"<p>No trades match this filter.</p>";
+  const rl=ruleList(),maxT=a.maxTrades||2;
+  // Number each trade within its NY prop day (#1, #2, #3...)
+  const dayOrder={};
+  const by=getDailyGroups(T.filter(x=>x.acc==a.id));
+  Object.values(by).forEach(arr=>arr.forEach((t,idx)=>dayOrder[t.id]={num:idx+1,tot:arr.length}));
+
+  return `<div class=scroll><table><tr><th>NY Date & Time</th><th>#</th><th>Symbol</th><th>Setup</th><th>Net P&L / R</th><th>Emotion</th><th>Rules Checklist</th><th>Notes</th><th>Chart</th><th>Actions</th></tr>`+[...tl].sort((a,b)=>b.close-a.close).map(t=>{
+    const ord=dayOrder[t.id]||{num:1,tot:1};
+    const isOver=ord.num>maxT;
+    const rMult=t.risk>0?((t.pnl/t.risk)>=0?"+":"")+(t.pnl/t.risk).toFixed(2)+"R":"";
+    const checkedArr=Array.isArray(t.rules)?t.rules:(t.follow=="Followed"?rl.map((_,i)=>i):[]);
+    const rulesHtml=rl.length
+      ? `<div class=rlist>${rl.map((r,i)=>`<label><input type=checkbox ${checkedArr.includes(i)?"checked":""} onchange="toggleRule('${t.id}',${i},this.checked)"><span>${i+1}. ${esc(r)}</span></label>`).join("")}</div>`
+      : `<input type=checkbox ${t.follow=="Followed"?"checked":""} onchange="note('${t.id}','follow',this.checked?'Followed':'')">`;
+
+    return `<tr>
+      <td style="font-size:12px"><b>${fmtNyDate(t.close)}</b><br><span style="color:var(--mut)">${fmtNyTime(t.open||t.close).slice(0,5)} → ${fmtNyTime(t.close).slice(0,5)} (${held(t.close-t.open)})</span></td>
+      <td><span class="badge${isOver?" rev":""}" title="Trade #${ord.num} of ${ord.tot} on this NY day">#${ord.num}</span></td>
+      <td><b>${esc(t.sym)}</b><br><small style="color:var(--mut)">${t.side}${t.vol?" · "+(+t.vol):""}</small></td>
+      ${t.past?'<td style="color:var(--mut)">-</td>':`<td><select style="min-width:125px" onchange="note('${t.id}','setup',this.value)">${opt(SETUPS,t.setup)}</select></td>`}
+      <td class="${cls(t.pnl)}"><b>${money(t.pnl)}</b>${rMult?`<br><small>${rMult}</small>`:""}</td>
+      ${t.past?'<td style="color:var(--mut)">-</td>'.repeat(4):`
+        <td><select style="min-width:110px" onchange="note('${t.id}','mood',this.value)">${opt(MOODS,t.mood)}</select></td>
+        <td>${rulesHtml}</td>
+        <td><textarea class=nt rows=1 placeholder="What happened?" oninput="fit(this);sv('${t.id}','note',this.value)" onchange="note('${t.id}','note',this.value)">${esc(t.note)}</textarea></td>
+        <td style="white-space:nowrap"><input value="${esc(t.shot)}" placeholder="Link" style="min-width:0;width:75px" oninput="shot('${t.id}',this)" onchange="shot('${t.id}',this,1)">${t.shot?` <a href="${esc(t.shot)}" target=_blank rel=noopener style="color:#4f8ff7">Open</a>`:""}</td>
+      `}
+      <td style="white-space:nowrap"><button class="ghost sm" onclick="openTradeForm('${t.id}')">Edit</button> <button class="del sm" onclick="delTrade('${t.id}')">Del</button></td>
+    </tr>`;
+  }).join("")+"</table></div>";
+}
+
+/* ---------- Accounts & Prop Stages ---------- */
 const KN={"1":"1-Step","2":"2-Step","3":"3-Step","F":"Funded"},nSteps=k=>k=="F"?0:+k||0,kindVal=e=>e.kind||(e.target>0?"1":"F");
 const stgVal=(e,j)=>{const S=e.stages;if(S&&S.length){const n=S.length-1;return j==3?S[n]:j<n?S[j]:{}}return j==0||j==3?{size:e.size,target:j==0?e.target:0,daily:e.daily,dd:e.dd,dt:e.type,cons:e.cons}:{}};
 const stgCol=(e,j,k)=>{const s=stgVal(e,j),f=j==3;return `<div id=c${j} class=panel style="margin:0;display:${f||j<nSteps(k)?"block":"none"}"><b>${f?"Funded stage":"Step "+(j+1)}</b><div class=form style="grid-template-columns:1fr;margin-top:6px"><label>Starting balance<input id=s${j}b type=number value="${s.size||""}"></label>${f?"":`<label>Profit target ($)<input id=s${j}t type=number value="${s.target||""}"></label>`}<label>Daily loss limit ($)<input id=s${j}d type=number value="${s.daily||""}"></label><label>Max drawdown ($)<input id=s${j}m type=number value="${s.dd||""}"></label><label>Drawdown type<select id=s${j}y><option value=static>Static</option><option value=trailing${s.dt=="trailing"?" selected":""}>Trailing</option></select></label><label>Consistency rule (% or Nil)<input id=s${j}c value="${typeof s.cons=="number"?s.cons:"Nil"}"></label></div></div>`};
 function kindUI(k){for(let j=0;j<4;j++)$("#c"+j).style.display=j==3||j<nSteps(k)?"block":"none"}
 function stepInfo(a,tl){const S=a.stages;if(!S||!S.length)return null;const n=S.length-1;let i=0,run=0,cur=[],pass=[];for(const t of[...tl].sort((x,y)=>x.close-y.close)){cur.push(t);run+=t.pnl;if(i<n&&S[i].target>0&&run>=S[i].target){pass.push({i,time:t.close});i++;run=0;cur=[]}}return{i,n,S,cur,pass,st:S[i],fund:i==n}}
-function dashHtml(a,tl){const si=stepInfo(a,tl);if(!si)return `<div class=panel>${rules(a,tl)}</div>${stats(tl)}<div class=panel>${eq(tl,a.size)}</div>`;const st=si.st,b={...a,size:st.size,target:st.target,daily:st.daily,dd:st.dd,type:st.dt,cons:st.cons};return `<div class=panel><b>${si.fund?"Funded stage":"Step "+(si.i+1)+" of "+si.n}</b>${si.fund&&si.n?" (all steps passed)":""}${si.pass.map(p=>`<div class=g>✔ Step ${p.i+1} passed on ${new Date(p.time).toLocaleDateString()}</div>`).join("")}</div><div class=panel>${rules(b,si.cur)}</div>${stats(si.cur)}<div class=panel>${eq(si.cur,st.size)}</div>`}
+
+function dashHtml(a,tl){
+  const si=stepInfo(a,tl);
+  if(!si)return guardBanner(a,tl)+`<div class=panel>${rules(a,tl)}</div>${stats(a,tl)}<div class=panel>${eq(tl,a.size)}</div>`;
+  const st=si.st,b={...a,size:st.size,target:st.target,daily:st.daily,dd:st.dd,type:st.dt,cons:st.cons};
+  return guardBanner(a,si.cur)+`<div class=panel><b>${si.fund?"Funded stage":"Step "+(si.i+1)+" of "+si.n}</b>${si.fund&&si.n?" (all steps passed)":""}${si.pass.map(p=>`<div class=g>✔ Step ${p.i+1} passed on ${fmtNyDate(p.time)}</div>`).join("")}</div><div class=panel>${rules(b,si.cur)}</div>${stats(a,si.cur)}<div class=panel>${eq(si.cur,st.size)}</div>`;
+}
+
 function accForm(){const e=A.find(x=>x.id==ed)||{},k=kindVal(e);
-const list=A.length?`<div class=panel><h3>Your accounts</h3><div class=scroll><table class=accs><tr><th>Name</th><th>Type</th><th>Starting balance</th><th>Daily loss</th><th>Max DD</th><th>Target</th><th></th></tr>${A.map(a=>`<tr><td>${esc(a.name)}</td><td>${KN[a.kind]||"Standard"}</td><td>${money(a.size||0)}</td><td>${money(a.daily||0)}</td><td>${money(a.dd||0)}</td><td>${a.kind=="F"?"-":money(a.target||0)}</td><td><button class="ghost sm" onclick="editAcc('${a.id}')">Edit</button> <button class="ghost sm" onclick="delAcc('${a.id}')">Delete</button></td></tr>`).join("")}</table></div></div>`:"";
-return list+`<div class=panel><h3>${ed?"Edit account":"Add a prop account"}</h3><div class=form><label>Name<input id=an placeholder="The5ers 2-step 10k" value="${esc(e.name||"")}"></label><label>Account type<select id=ak onchange="kindUI(this.value)">${["1","2","3","F"].map(x=>`<option value=${x}${x==k?" selected":""}>${KN[x]}</option>`).join("")}</select></label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px">${[0,1,2,3].map(j=>stgCol(e,j,k)).join("")}</div><p><button onclick="addAcc()">${ed?"Save changes":"Save account"}</button>${ed?` <button class=ghost onclick="cancelEd()">Cancel</button>`:""}</p></div>`}
+const list=A.length?`<div class=panel><h3>Your accounts</h3><div class=scroll><table class=accs><tr><th>Name</th><th>Type</th><th>Max Trades/Day</th><th>Starting balance</th><th>Daily loss</th><th>Max DD</th><th>Target</th><th></th></tr>${A.map(a=>`<tr><td>${esc(a.name)}</td><td>${KN[a.kind]||"Standard"}</td><td>${a.maxTrades||2}</td><td>${money(a.size||0)}</td><td>${money(a.daily||0)}</td><td>${money(a.dd||0)}</td><td>${a.kind=="F"?"-":money(a.target||0)}</td><td><button class="ghost sm" onclick="editAcc('${a.id}')">Edit</button> <button class="ghost sm" onclick="delAcc('${a.id}')">Delete</button></td></tr>`).join("")}</table></div></div>`:"";
+return list+`<div class=panel><h3>${ed?"Edit account":"Add a prop account"}</h3><div class=form><label>Name<input id=an placeholder="The5ers 2-step 10k" value="${esc(e.name||"")}"></label><label>Account type<select id=ak onchange="kindUI(this.value)">${["1","2","3","F"].map(x=>`<option value=${x}${x==k?" selected":""}>${KN[x]}</option>`).join("")}</select></label><label>Max trades per day<input id=amt type=number min=1 max=20 value="${e.maxTrades||2}"></label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px">${[0,1,2,3].map(j=>stgCol(e,j,k)).join("")}</div><p><button onclick="addAcc()">${ed?"Save changes":"Save account"}</button>${ed?` <button class=ghost onclick="cancelEd()">Cancel</button>`:""}</p></div>`}
+
 function render0(){
   const a=A.find(x=>x.id==sel),tl=T.filter(t=>t.acc==sel),tabs={dash:"Dashboard",cal:"Calendar",tr:"Trades",acc:"Accounts",rl:"Rules"};
   document.body.dataset.tab=tab;if(tab!="acc")ed="";
-  let body=tab=="acc"?accForm():tab=="rl"?rulesTab():!a?"<p>Add an account first.</p>":tab=="dash"?dashHtml(a,tl):tab=="cal"?`<div class=panel>${cal(tl)}</div>`:`<div class=panel>${trades(tl)}</div>`;
-  $("#app").innerHTML=`<header><b>Scalp Journal</b><select onchange="sel=this.value;render()" aria-label="Account">${A.map(x=>`<option value="${x.id}"${x.id==sel?" selected":""}>${esc(x.name)}${x.kind?" ("+KN[x.kind]+")":""}</option>`).join("")}</select><button onclick="$('#f').click()">Import trades</button><input id=f type=file accept=".csv,.html,.htm" hidden onchange="imp(this)"><button class=ghost onclick="$('#fp').click()">Import past trades</button><input id=fp type=file accept=".csv,.html,.htm" hidden onchange="imp(this,1)"><button class=ghost onclick="firebase.auth().signOut()">Sign out</button></header><main><nav>${Object.entries(tabs).map(([k,v])=>`<button class="${tab==k?"on":"ghost"}" onclick="tab='${k}';render()">${v}</button>`).join("")}</nav>${body}</main>`}
+  let body=tab=="acc"?accForm():tab=="rl"?rulesTab():!a?"<p>Add an account first.</p>":tab=="dash"?dashHtml(a,tl):tab=="cal"?`<div class=panel>${cal(a,tl)}</div>`:`<div class=panel>${trades(a,tl)}</div>`;
+  $("#app").innerHTML=`<header><b>Edge Journal</b><select onchange="sel=this.value;calSel='';render()" aria-label="Account">${A.map(x=>`<option value="${x.id}"${x.id==sel?" selected":""}>${esc(x.name)}${x.kind?" ("+KN[x.kind]+")":""}</option>`).join("")}</select><button onclick="$('#f').click()">Import trades</button><input id=f type=file accept=".csv,.html,.htm" hidden onchange="imp(this)"><button class=ghost onclick="$('#fp').click()">Import past trades</button><input id=fp type=file accept=".csv,.html,.htm" hidden onchange="imp(this,1)"><button class=ghost onclick="firebase.auth().signOut()">Sign out</button></header><main><nav>${Object.entries(tabs).map(([k,v])=>`<button class="${tab==k?"on":"ghost"}" onclick="tab='${k}';render()">${v}</button>`).join("")}</nav>${body}</main>`}
 </script></body></html>
