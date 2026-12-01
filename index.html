@@ -34,9 +34,12 @@ button.del{background:rgba(242,109,109,.15);border-color:rgba(242,109,109,.4);co
 .bar{height:9px;background:#0b0f17;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal i{font-style:normal;color:var(--mut);text-align:center;font-size:13px}
-.cal u{text-decoration:none;min-height:68px;border:1px solid var(--ln);border-radius:6px;padding:4px 6px;font-size:13px;transition:.15s}
-.cal u.has{cursor:pointer}.cal u.has:hover{border-color:var(--ac)}.cal u.sel{outline:2px solid var(--ac)}
+.cal u{text-decoration:none;min-height:72px;border:1px solid var(--ln);border-radius:6px;padding:4px 6px;font-size:13px;transition:.15s;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.cal u.empty{cursor:default;border-color:transparent}
+.cal u:not(.empty):hover{border-color:var(--ac)}.cal u.sel{outline:2px solid var(--ac)}
+.cal u.noted:not(.gb):not(.rb){background:rgba(79,143,247,.08);border-color:rgba(79,143,247,.35)}
 .cal small{display:block;font-size:11px;font-weight:600}
+.cal-top{display:flex;justify-content:space-between;align-items:center}
 .gb{background:rgba(63,207,142,.16);color:#7ee2b4}.rb{background:rgba(242,109,109,.16);color:#f7a0a0}
 .accs td:last-child{text-align:right}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -76,13 +79,27 @@ tr.trow{cursor:pointer;transition:background .12s}
 tr.trow:hover{background:rgba(255,255,255,.03)}
 tr.trow.open{background:rgba(79,143,247,.07)}
 tr.tdrawer td{background:rgba(10,14,22,.65);padding:12px 14px;border-bottom:1px solid var(--ln);white-space:normal}
-.drawer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:start}
+.drawer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:start}
 .drawer-box{background:rgba(20,26,38,.7);border:1px solid var(--ln);border-radius:8px;padding:10px}
 .drawer-box small.lbl{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:600}
-.drawer-box textarea{width:100%;min-height:66px;resize:vertical;line-height:1.45;font-size:13px}
+.drawer-box textarea{width:100%;min-height:68px;resize:vertical;line-height:1.45;font-size:13px}
 .drawer-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}
 .icon-link{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;background:rgba(79,143,247,.15);color:#7cb0ff;text-decoration:none;font-size:12px;font-weight:500}
 .icon-link:hover{background:rgba(79,143,247,.25)}
+
+/* Multiple Screenshot Manager */
+.ss-list{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.ss-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(10,14,22,.65);border:1px solid var(--ln);border-radius:6px;padding:4px 8px;font-size:12px}
+.ss-item a{color:#7cb0ff;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ss-item a:hover{text-decoration:underline}
+.ss-add{display:flex;gap:5px;margin-top:4px}
+.ss-add input{flex:1;min-width:0;padding:5px 8px;font-size:12px}
+
+/* Daily Tape Reading / No-Trade Journal Box in Calendar */
+.day-journal{margin-top:14px;border-top:1px solid var(--ln);padding-top:12px;display:grid;gap:12px}
+.dj-box{background:rgba(13,18,28,.65);border:1px solid var(--ln);border-radius:10px;padding:12px}
+.dj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+.dj-box textarea{width:100%;min-height:85px;resize:vertical;line-height:1.45;font-size:13px}
 
 /* Individual Rule Cards & Builder */
 .rule-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(10,14,22,.55);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:14px}
@@ -155,7 +172,7 @@ function toInputVal(ms){
   return `${p.y}-${p2(p.mo)}-${p2(p.d)}T${p2(p.h)}:${p2(p.mi)}`;
 }
 
-let U,db,A=[],T=[],sel="",tab="dash",cur=new Date(),ed="",calSel="",expId="",flt={sym:"",mood:"",setup:"",onlyRev:false};
+let U,db,A=[],T=[],DN={},sel="",tab="dash",cur=new Date(),ed="",calSel="",expId="",flt={sym:"",mood:"",setup:"",onlyRev:false};
 
 /* ---------- CSV reading (Match Trader, MT5, Tradovate) ---------- */
 function csv(t){const r=[];let row=[],c="",q=0;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==','||ch==';'&&0){row.push(c);c=""}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);r.push(row);row=[];c=""}else c+=ch}if(c||row.length){row.push(c);r.push(row)}return r.filter(x=>x.join("").trim())}
@@ -181,7 +198,7 @@ if(!FB.apiKey){$("#app").innerHTML='<div class=box><h2>Almost there</h2><p>Open 
 else{firebase.initializeApp(FB);db=firebase.firestore();firebase.auth().onAuthStateChanged(async u=>{U=u;u?await load():login()})}
 const base=()=>db.collection("users").doc(U.uid);
 
-/* ---------- Structured Rules Engine (Backward Compatible with Legacy Text & Indices) ---------- */
+/* ---------- Structured Rules Engine (CreatedAt Filtering + Clean Delete) ---------- */
 let RL="",RITEMS=[],editRuleIdx=-1;
 const RULE_TAGS=["Risk","Entry","Psychology","Session","General"];
 const RULE_PRESETS=[
@@ -202,12 +219,12 @@ function initRulesData(rs){
       id:it.id||("r_"+i),
       text:String(it.text||"").trim(),
       tag:RULE_TAGS.includes(it.tag)?it.tag:"General",
-      active:it.active!==false
+      active:it.active!==false,
+      createdAt:typeof it.createdAt==="number"?it.createdAt:0
     })).filter(it=>it.text);
   }else{
-    // Auto-migrate legacy numbered text lines into individual rule cards without losing indices
     const lines=RL.split("\n").map(l=>l.replace(/^\d+\.\s*/,"").trim()).filter(Boolean);
-    RITEMS=lines.map((txt,i)=>({id:"r_"+i,text:txt,tag:"General",active:true}));
+    RITEMS=lines.map((txt,i)=>({id:"r_"+i,text:txt,tag:"General",active:true,createdAt:0}));
   }
 }
 
@@ -219,20 +236,27 @@ async function persistRules(){
   }catch(e){alert("Could not save rules: "+e.message)}
 }
 
-// Active rules list with their original index in RITEMS so historical trade rule indices stay 100% intact
+// Rules applicable to a specific trade: must be active AND created before/at the trade's close time (with 1-min grace)
+function rulesForTrade(t){
+  const tTime=(t&&t.close)||nowNyMs();
+  return RITEMS.map((r,idx)=>({...r,idx})).filter(r=>r.active&&(!r.createdAt||tTime+60000>=r.createdAt));
+}
 function activeRulesWithIdx(){
   return RITEMS.map((r,idx)=>({...r,idx})).filter(r=>r.active);
 }
 
 async function load(){
-  const[a,t,rs]=await Promise.all([
+  const[a,t,rs,dn]=await Promise.all([
     base().collection("accounts").get(),
     base().collection("trades").get(),
-    base().collection("settings").doc("rules").get().catch(()=>null)
+    base().collection("settings").doc("rules").get().catch(()=>null),
+    base().collection("dayNotes").get().catch(()=>null)
   ]);
   initRulesData(rs);
   A=a.docs.map(d=>({...d.data(),id:d.id}));
   T=t.docs.map(d=>({...d.data(),id:d.id}));
+  DN={};
+  if(dn)dn.docs.forEach(d=>{DN[d.id]=d.data()||{}});
   if(!A.find(x=>x.id==sel))sel=A[0]?.id||"";
   if(!A.length)tab="acc";
   render();
@@ -258,6 +282,88 @@ return out}
 async function imp(inp,past){const f=inp.files[0];if(!f)return;if(!sel)return alert("Create an account first.");const txt=await readText(f),isH=/<table/i.test(txt.slice(0,6000)),R=isH?[]:csv(txt.replace(/^\uFEFF/,"")),L=isH?mtHtml(txt):map(R),nr=isH?L.length:R.length-1;if(!L.length)return alert("No closed trades found in this file. For MT5, save the Trade History Report as HTML and make sure it includes the Positions section.");const col=base().collection("trades");for(let i=0;i<L.length;i+=400){const b=db.batch();L.slice(i,i+400).forEach(t=>b.set(col.doc(sel+"_"+t.id),{...t,acc:sel,...(past?{past:true}:{})},{merge:true}));await b.commit()}inp.value="";const sm=k=>L.reduce((x,t)=>x+t[k],0);alert(L.length+" trades imported"+(past?" as past trades":"")+" from "+nr+" rows ("+(nr-L.length)+" skipped).\nProfit column: "+money(sm("gr"))+"\nCommission: "+money(sm("cm"))+"\nSwap: "+money(sm("sw"))+"\nNet total: "+money(sm("pnl"))+"\nCompare these with your prop firm.");await load()}
 async function note(id,k,v){const t=T.find(x=>x.id==id);if(t)t[k]=v;await base().collection("trades").doc(id).update({[k]:v})}
 
+/* ---------- Multiple Screenshots Helpers (Trades + Daily Tape Reading) ---------- */
+function getTradeShots(t){
+  if(Array.isArray(t.shots))return t.shots.filter(Boolean);
+  return t.shot?[t.shot]:[];
+}
+async function addTradeShot(id){
+  const inp=$("#ss-inp-"+id);
+  if(!inp)return;
+  const v=inp.value.trim();
+  if(!v)return;
+  if(!/^https?:\/\//i.test(v))return alert("Paste a full screenshot link starting with https://");
+  const t=T.find(x=>x.id==id);if(!t)return;
+  const arr=getTradeShots(t);
+  arr.push(v);
+  t.shots=arr;
+  t.shot=arr[0]||"";
+  inp.value="";
+  try{
+    await base().collection("trades").doc(id).update({shots:arr,shot:t.shot});
+    render();
+  }catch(e){alert("Could not save screenshot: "+e.message)}
+}
+async function delTradeShot(id,idx){
+  const t=T.find(x=>x.id==id);if(!t)return;
+  const arr=getTradeShots(t);
+  arr.splice(idx,1);
+  t.shots=arr;
+  t.shot=arr[0]||"";
+  try{
+    await base().collection("trades").doc(id).update({shots:arr,shot:t.shot});
+    render();
+  }catch(e){alert("Could not remove screenshot: "+e.message)}
+}
+
+/* ---------- Daily Tape Reading & No-Trade Day Notes (Calendar) ---------- */
+function dnKey(dateStr){return (sel||"default")+"_"+dateStr}
+function getDayNoteObj(dateStr){return DN[dnKey(dateStr)]||{note:"",shots:[],bias:""}}
+function hasDayJournal(dateStr){
+  const d=getDayNoteObj(dateStr);
+  return Boolean((d.note&&d.note.trim())||(Array.isArray(d.shots)&&d.shots.length)||(d.bias&&d.bias.trim()));
+}
+async function saveDayField(dateStr,field,val){
+  const k=dnKey(dateStr);
+  if(!DN[k])DN[k]={date:dateStr,acc:sel||"default",note:"",shots:[],bias:""};
+  DN[k][field]=val;
+  try{
+    await base().collection("dayNotes").doc(k).set(DN[k],{merge:true});
+  }catch(e){alert("Could not save daily note: "+e.message)}
+}
+function svDayNote(dateStr,val){
+  clearTimeout(dq["dn_"+dateStr]);
+  dq["dn_"+dateStr]=setTimeout(()=>saveDayField(dateStr,"note",val),400);
+}
+async function addDayShot(dateStr){
+  const inp=$("#dj-ss-inp");
+  if(!inp)return;
+  const v=inp.value.trim();
+  if(!v)return;
+  if(!/^https?:\/\//i.test(v))return alert("Paste a full screenshot link starting with https://");
+  const k=dnKey(dateStr);
+  const curObj=getDayNoteObj(dateStr);
+  const shots=Array.isArray(curObj.shots)?[...curObj.shots]:[];
+  shots.push(v);
+  DN[k]={...curObj,date:dateStr,acc:sel||"default",shots};
+  inp.value="";
+  try{
+    await base().collection("dayNotes").doc(k).set(DN[k],{merge:true});
+    render();
+  }catch(e){alert("Could not save screenshot: "+e.message)}
+}
+async function delDayShot(dateStr,idx){
+  const k=dnKey(dateStr);
+  const curObj=getDayNoteObj(dateStr);
+  const shots=Array.isArray(curObj.shots)?[...curObj.shots]:[];
+  shots.splice(idx,1);
+  DN[k]={...curObj,date:dateStr,acc:sel||"default",shots};
+  try{
+    await base().collection("dayNotes").doc(k).set(DN[k],{merge:true});
+    render();
+  }catch(e){alert("Could not remove screenshot: "+e.message)}
+}
+
 /* ---------- Discipline & Overtrading Analytics ---------- */
 function getDailyGroups(tl){
   const by={};
@@ -268,11 +374,12 @@ function getDailyGroups(tl){
   });
   return by;
 }
-function isTradeFollowed(t,actRules){
+function isTradeFollowed(t){
   if(t.past)return false;
+  const appRules=rulesForTrade(t);
   if(Array.isArray(t.rules)){
-    if(!actRules.length)return t.rules.length>0;
-    return actRules.every(r=>t.rules.includes(r.idx));
+    if(!appRules.length)return t.rules.length>0;
+    return appRules.every(r=>t.rules.includes(r.idx));
   }
   return t.follow=="Followed";
 }
@@ -294,9 +401,8 @@ function guardBanner(a,tl){
 
 /* ---------- Views ---------- */
 function stats(a,tl){
-  const actRules=activeRulesWithIdx();
   const maxT=a.maxTrades||2;
-  const fo=tl.filter(t=>!t.past),fy=fo.filter(t=>isTradeFollowed(t,actRules)).length;
+  const fo=tl.filter(t=>!t.past),fy=fo.filter(t=>isTradeFollowed(t)).length;
   const by=getDailyGroups(tl);
   const dv=Object.values(by).map(arr=>arr.reduce((s,t)=>s+t.pnl,0));
 
@@ -341,22 +447,60 @@ const day=tl.filter(t=>nyDayKey(t.close)==nyDayKey(nowNyMs())).reduce((x,t)=>x+t
 const bar=(l,v,max,good)=>{if(!(max>0))return"";const p=max?Math.max(0,Math.min(100,v/max*100)):0;return `<div class=rule><div><span>${l}</span><b>${money(v)} of ${money(max)}</b></div><div class=bar><i style="width:${p}%;background:${good?"var(--g)":p>75?"var(--r)":"var(--ac)"}"></i></div></div>`};
 return `<p>Balance <b class="${cls(net)}">${money(bal)}</b> (${a.type=="trailing"?"trailing":"static"} drawdown)</p>`+bar("Profit target",Math.max(0,net),a.target,1)+bar("Daily loss used (5:00 PM NY reset)",Math.max(0,-day),a.daily)+bar("Max drawdown used",dd,a.dd)+consRule(a,tl)+`<small style="color:var(--mut)">All daily resets calculated on 5:00 PM New York time.</small>`}
 
-/* ---------- Calendar (Click day to inspect trades) ---------- */
+/* ---------- Calendar (Click ANY Day for Tape Reading, No-Trade Notes & Screenshots + Trades) ---------- */
 function cal(a,tl){
   const y=cur.getFullYear(),m=cur.getMonth(),by={},cn={},maxT=a.maxTrades||2;
   tl.forEach(t=>{const k=nyCalKey(t.close);by[k]=(by[k]||0)+t.pnl;cn[k]=(cn[k]||0)+1});
   const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
   let h=`<div class=nav><button class=ghost onclick="mv(-1)" aria-label="Previous month">‹</button><b>${cur.toLocaleString(undefined,{month:"long",year:"numeric"})} (NY Calendar)</b><button class=ghost onclick="mv(1)" aria-label="Next month">›</button></div><div class=cal>`+"MTWTFSS".split("").map(d=>`<i>${d}</i>`).join("");
-  for(let i=0;i<first;i++)h+="<u></u>";
+  for(let i=0;i<first;i++)h+="<u class=empty></u>";
   for(let d=1;d<=n;d++){
     const k=y+"-"+p2(m+1)+"-"+p2(d),v=by[k],c=cn[k];
-    const has=v!=null,isSel=calSel==k,over=c>maxT;
-    h+=`<u class="${!has?"":v>=0?"gb":"rb"}${has?" has":""}${isSel?" sel":""}" ${has?`onclick="calSel=calSel=='${k}'?'':'${k}';render()"`:""}>${d}${!has?"":`<small>${money(v)}</small><small style="font-weight:400">${c} trade${c>1?"s":""}${over?" ⚠️":""}</small>`}</u>`;
+    const has=v!=null,isSel=calSel==k,over=c>maxT,noted=hasDayJournal(k);
+    h+=`<u class="${!has?"":v>=0?"gb":"rb"}${noted?" noted":""}${isSel?" sel":""}" onclick="calSel=calSel=='${k}'?'':'${k}';render()">
+      <div class=cal-top><span>${d}</span>${noted?`<span title="Tape Reading / Note saved">📝</span>`:""}</div>
+      ${!has?(noted?`<small style="color:#8ab8ff;font-weight:500">Tape Reading</small>`:""):`<small>${money(v)}</small><small style="font-weight:400">${c} trade${c>1?"s":""}${over?" ⚠️":""}</small>`}
+    </u>`;
   }
-  h+="</div><small style='color:var(--mut);display:block;margin-top:8px'>Click any active day to inspect its trades below. ⚠️ marks days with &gt;"+maxT+" trades.</small>";
+  h+="</div><small style='color:var(--mut);display:block;margin-top:8px'>Click <b>any</b> day (even no-trade days) to add Tape Reading notes & screenshots, or inspect that day's trades. 📝 = Journaled day.</small>";
+
   if(calSel){
     const dayTrades=tl.filter(t=>nyCalKey(t.close)==calSel);
-    h+=`<div style="margin-top:14px;border-top:1px solid var(--ln);padding-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Trades on ${calSel} (NY Time)</b><button class="ghost sm" onclick="calSel='';render()">Close</button></div>${tradesList(a,dayTrades,false)}</div>`;
+    const dj=getDayNoteObj(calSel);
+    const djShots=Array.isArray(dj.shots)?dj.shots:[];
+    h+=`<div class=day-journal>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <b>📅 ${fmtNiceDate(calSel)} — Session Journal & Trades</b>
+        <button class="ghost sm" onclick="calSel='';render()">Close</button>
+      </div>
+
+      <div class=dj-box>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+          <b style="font-size:14px">📝 Daily Tape Reading / No-Trade Notes & Screenshots</b>
+          <small style="color:var(--mut)">Does not affect trade count or win rate</small>
+        </div>
+        <div class=dj-grid>
+          <div>
+            <small style="color:var(--mut);display:block;margin-bottom:4px">Market Bias / Session Summary</small>
+            <input value="${esc(dj.bias||"")}" placeholder="e.g., London sweep, NY consolidation, No A+ setup..." oninput="saveDayField('${calSel}','bias',this.value)" onchange="saveDayField('${calSel}','bias',this.value);render()" style="width:100%;margin-bottom:8px">
+            <small style="color:var(--mut);display:block;margin-bottom:4px">Tape Reading & Price Action Observations</small>
+            <textarea class=nt placeholder="Write your daily observations, key levels, why you stayed out, or tape reading notes..." oninput="fit(this);svDayNote('${calSel}',this.value)" onchange="saveDayField('${calSel}','note',this.value).then(render)">${esc(dj.note||"")}</textarea>
+          </div>
+          <div>
+            <small style="color:var(--mut);display:block;margin-bottom:4px">Chart Screenshots (${djShots.length})</small>
+            <div class=ss-add>
+              <input id=dj-ss-inp placeholder="Paste TradingView / screenshot URL (https://...)" onkeydown="if(event.key==='Enter')addDayShot('${calSel}')">
+              <button class=sm onclick="addDayShot('${calSel}')">+ Add</button>
+            </div>
+            <div class=ss-list>
+              ${djShots.length?djShots.map((u,idx)=>`<div class=ss-item><a href="${esc(u)}" target=_blank rel=noopener>🔗 Chart #${idx+1} — ${esc(u)}</a><button class="del sm" style="padding:2px 6px" onclick="delDayShot('${calSel}',${idx})" title="Remove">✕</button></div>`).join(""):`<small style="color:var(--mut);margin-top:4px">No screenshots added for this day yet.</small>`}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${dayTrades.length?`<div><b style="display:block;margin-bottom:6px;font-size:14px">Trades Taken on ${calSel} (${dayTrades.length})</b>${tradesList(a,dayTrades,false)}</div>`:`<small style="color:var(--mut)">No trades executed on ${calSel}.</small>`}
+    </div>`;
   }
   return h;
 }
@@ -368,18 +512,17 @@ const MOODS=["Calm","Confident","Patient","FOMO","Revenge","Fearful","Impatient"
 const held=ms=>{if(!(ms>=1000))return"-";const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h}h ${p2(m)}m`:m?`${m}m ${p2(r)}s`:`${r}s`};
 const dq={};
 function sv(id,k,v){clearTimeout(dq[id+k]);dq[id+k]=setTimeout(()=>note(id,k,v).catch(e=>alert("Could not save: "+e.message)),400)}
-function shot(id,el,fin){const v=el.value.trim();if(v&&!/^https?:\/\//i.test(v)){if(fin){alert("Paste a full link that starts with https://");el.value=""}return}if(fin){clearTimeout(dq[id+"shot"]);note(id,"shot",v).then(render).catch(e=>alert("Could not save the link: "+e.message))}else sv(id,"shot",v)}
 
-/* ---------- Per-Rule Checkboxes (Uses RITEMS Index) ---------- */
+/* ---------- Per-Rule Checkboxes (Respects Rule Creation Date) ---------- */
 async function toggleRule(id,idx,checked){
   const t=T.find(x=>x.id==id);if(!t)return;
-  const actRules=activeRulesWithIdx();
-  let arr=Array.isArray(t.rules)?[...t.rules]:(t.follow=="Followed"?actRules.map(r=>r.idx):[]);
+  const appRules=rulesForTrade(t);
+  let arr=Array.isArray(t.rules)?[...t.rules]:(t.follow=="Followed"?appRules.map(r=>r.idx):[]);
   if(checked&&!arr.includes(idx))arr.push(idx);
   if(!checked)arr=arr.filter(x=>x!==idx);
   arr.sort((a,b)=>a-b);
   t.rules=arr;
-  const allOk=actRules.length>0&&actRules.every(r=>arr.includes(r.idx));
+  const allOk=appRules.length>0&&appRules.every(r=>arr.includes(r.idx));
   t.follow=allOk?"Followed":"";
   try{
     await base().collection("trades").doc(id).update({rules:arr,follow:t.follow});
@@ -394,7 +537,14 @@ async function addRuleItem(presetText="",presetTag=""){
   const txt=(presetText||($("#nr-txt")?$("#nr-txt").value:"")).trim();
   const tag=presetTag||($("#nr-tag")?$("#nr-tag").value:"General");
   if(!txt)return alert("Write a rule first.");
-  RITEMS.push({id:"r_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),text:txt,tag:RULE_TAGS.includes(tag)?tag:"General",active:true});
+  // Stamp createdAt with current NY time so older trades do NOT show this new rule
+  RITEMS.push({
+    id:"r_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),
+    text:txt,
+    tag:RULE_TAGS.includes(tag)?tag:"General",
+    active:true,
+    createdAt:nowNyMs()
+  });
   await persistRules();
   render();
 }
@@ -423,7 +573,6 @@ async function toggleRuleActive(i){
   render();
 }
 
-// Reorder rules and remap existing trade rule indices cleanly so historical checkmarks never shift
 async function moveRule(i,dir){
   const j=i+dir;
   if(j<0||j>=RITEMS.length)return;
@@ -449,17 +598,23 @@ async function moveRule(i,dir){
   render();
 }
 
+// Delete rule and completely remove its index from all trades + recalculate follow status
 async function deleteRuleItem(i){
   const r=RITEMS[i];
-  if(!r||!confirm(`Delete rule "${r.text}"?`))return;
+  if(!r||!confirm(`Delete rule "${r.text}"? It will also be removed from all trades.`))return;
   RITEMS.splice(i,1);
   if(editRuleIdx===i)editRuleIdx=-1;
   else if(editRuleIdx>i)editRuleIdx--;
 
-  // Remap stored indices on trades so remaining rules keep their exact checkmarks
-  const affected=T.filter(t=>Array.isArray(t.rules)&&t.rules.some(idx=>idx>=i));
+  const affected=T.filter(t=>Array.isArray(t.rules)||t.follow==="Followed");
   affected.forEach(t=>{
-    t.rules=t.rules.filter(idx=>idx!==i).map(idx=>idx>i?idx-1:idx);
+    if(Array.isArray(t.rules)){
+      t.rules=t.rules.filter(idx=>idx!==i).map(idx=>idx>i?idx-1:idx);
+    }
+    const appRules=rulesForTrade(t);
+    if(Array.isArray(t.rules)){
+      t.follow=(appRules.length>0&&appRules.every(rl=>t.rules.includes(rl.idx)))?"Followed":"";
+    }
   });
 
   await persistRules();
@@ -467,7 +622,7 @@ async function deleteRuleItem(i){
     const col=base().collection("trades");
     for(let k=0;k<affected.length;k+=400){
       const b=db.batch();
-      affected.slice(k,k+400).forEach(t=>b.update(col.doc(t.id),{rules:t.rules}));
+      affected.slice(k,k+400).forEach(t=>b.update(col.doc(t.id),{rules:t.rules||[],follow:t.follow||""}));
       await b.commit();
     }
   }
@@ -476,12 +631,14 @@ async function deleteRuleItem(i){
 
 function rulesTab(){
   const accTrades=T.filter(t=>t.acc==sel&&!t.past);
-  const totTrades=accTrades.length;
   const activeCount=RITEMS.filter(r=>r.active).length;
 
   const cardsHtml=RITEMS.length
     ? `<div class=rule-cards>${RITEMS.map((r,i)=>{
-        const followedCnt=totTrades?accTrades.filter(t=>Array.isArray(t.rules)?t.rules.includes(i):t.follow=="Followed").length:0;
+        // Only count trades where this rule existed at the time of the trade
+        const eligibleTrades=accTrades.filter(t=>!r.createdAt||(t.close||0)+60000>=r.createdAt);
+        const totTrades=eligibleTrades.length;
+        const followedCnt=totTrades?eligibleTrades.filter(t=>Array.isArray(t.rules)?t.rules.includes(i):t.follow=="Followed").length:0;
         const pct=totTrades?Math.round(followedCnt/totTrades*100):0;
         const barCol=pct>=80?"var(--g)":pct>=50?"var(--w)":"var(--r)";
 
@@ -514,7 +671,7 @@ function rulesTab(){
             </div>
           </div>
           <div class=rcard-stat>
-            <span>Compliance (${sel?"Current Account":"All"}): <b style="color:var(--ink)">${totTrades?`${pct}% (${followedCnt}/${totTrades} trades)`:"No trades yet"}</b></span>
+            <span>Compliance: <b style="color:var(--ink)">${totTrades?`${pct}% (${followedCnt}/${totTrades} trades)`:"Applies to future trades"}</b></span>
             ${totTrades?`<div class=bar><i style="width:${pct}%;background:${barCol}"></i></div>`:""}
           </div>
         </div>`;
@@ -528,7 +685,7 @@ function rulesTab(){
 
   return `<div class=panel>
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-      <div><h3 style="margin:0">My Trading Rules</h3><small style="color:var(--mut)">Every active rule appears as an individual checkbox inside your Trades checklist with live compliance tracking.</small></div>
+      <div><h3 style="margin:0">My Trading Rules</h3><small style="color:var(--mut)">New rules apply only to new trades (older trades stay untouched). Deleting a rule removes it from all trades.</small></div>
       <span class="badge ok">${activeCount} Active / ${RITEMS.length} Total</span>
     </div>
     <div class=rule-add>
@@ -596,7 +753,7 @@ async function delTrade(id){
   catch(e){alert("Could not delete: "+e.message)}
 }
 
-/* ---------- Clean Trades View (Day-Grouped + Expandable Details Drawer) ---------- */
+/* ---------- Clean Trades View (Day-Grouped + Expandable Details Drawer + Multi-Screenshots) ---------- */
 function toggleDrawer(id){
   expId=(expId===id)?"":id;
   render();
@@ -627,14 +784,14 @@ function trades(a,tl){
     <select onchange="flt.mood=this.value;render()"><option value="">All Emotions</option>${MOODS.map(m=>`<option${flt.mood==m?" selected":""}>${m}</option>`).join("")}</select>
     <label style="display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mut);cursor:pointer"><input type=checkbox ${flt.onlyRev?"checked":""} onchange="flt.onlyRev=this.checked;render()"> Overtrade days only</label>
     ${hasFlt?`<button class="ghost sm" onclick="flt={sym:'',mood:'',setup:'',onlyRev:false};render()">Reset</button>`:""}
-    <small style="color:var(--mut);margin-left:auto">Click any trade row to open notes, rules & chart</small>
+    <small style="color:var(--mut);margin-left:auto">Click any trade row to open notes, rules & screenshots</small>
   </div>`;
   return fltBar+(adding?tradeForm():"")+tradesList(a,filtered,true);
 }
 
 function tradesList(a,tl,grouped=true){
   if(!tl.length)return"<p style='color:var(--mut)'>No trades match this filter.</p>";
-  const actRules=activeRulesWithIdx(),maxT=a.maxTrades||2;
+  const maxT=a.maxTrades||2;
   const allAccTrades=T.filter(x=>x.acc==a.id);
   const fullBy=getDailyGroups(allAccTrades);
   const dayOrder={};
@@ -645,23 +802,32 @@ function tradesList(a,tl,grouped=true){
     const isOver=ord.num>maxT;
     const isOpen=expId===t.id;
     const rMult=t.risk>0?((t.pnl/t.risk)>=0?"+":"")+(t.pnl/t.risk).toFixed(2)+"R":"";
-    const rawChecked=Array.isArray(t.rules)?t.rules:(t.follow=="Followed"?actRules.map(r=>r.idx):[]);
-    const activeCheckedCount=actRules.filter(r=>rawChecked.includes(r.idx)).length;
 
-    // Rules score pill (based on active rules)
+    // Only rules that existed at the time of this trade
+    const appRules=rulesForTrade(t);
+    const rawChecked=Array.isArray(t.rules)?t.rules:(t.follow=="Followed"?appRules.map(r=>r.idx):[]);
+    const appCheckedCount=appRules.filter(r=>rawChecked.includes(r.idx)).length;
+
     let rulePill=`<span style="color:var(--mut)">-</span>`;
     if(!t.past){
-      if(actRules.length){
-        const ok=activeCheckedCount===actRules.length;
-        rulePill=`<span class="badge ${ok?"ok":activeCheckedCount?"warn":""}">${activeCheckedCount}/${actRules.length}${ok?" ✔":""}</span>`;
+      if(appRules.length){
+        const ok=appCheckedCount===appRules.length;
+        rulePill=`<span class="badge ${ok?"ok":appCheckedCount?"warn":""}">${appCheckedCount}/${appRules.length}${ok?" ✔":""}</span>`;
       }else{
         rulePill=t.follow=="Followed"?`<span class="badge ok">✔ Followed</span>`:`<span style="color:var(--mut)">-</span>`;
       }
     }
 
-    const rulesChecklistHtml=actRules.length
-      ? `<div class=rlist>${actRules.map(r=>`<label><input type=checkbox ${rawChecked.includes(r.idx)?"checked":""} onchange="toggleRule('${t.id}',${r.idx},this.checked)"><span><b style="color:var(--mut)">#${r.idx+1}</b> <span class="badge tag-${r.tag}" style="font-size:10px;padding:1px 5px">${r.tag}</span> ${esc(r.text)}</span></label>`).join("")}</div>`
+    const rulesChecklistHtml=appRules.length
+      ? `<div class=rlist>${appRules.map(r=>`<label><input type=checkbox ${rawChecked.includes(r.idx)?"checked":""} onchange="toggleRule('${t.id}',${r.idx},this.checked)"><span><b style="color:var(--mut)">#${r.idx+1}</b> <span class="badge tag-${r.tag}" style="font-size:10px;padding:1px 5px">${r.tag}</span> ${esc(r.text)}</span></label>`).join("")}</div>`
       : `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type=checkbox ${t.follow=="Followed"?"checked":""} onchange="note('${t.id}','follow',this.checked?'Followed':'').then(render)"> All rules followed</label>`;
+
+    const shots=getTradeShots(t);
+    const shotsBadge=shots.length
+      ? (shots.length===1
+          ? `<a class=icon-link href="${esc(shots[0])}" target=_blank rel=noopener title="Open Chart">🔗 Chart</a> `
+          : `<a class=icon-link href="${esc(shots[0])}" target=_blank rel=noopener title="Open Chart #1">🔗 ${shots.length} Charts</a> `)
+      : "";
 
     const mainRow=`<tr class="trow${isOpen?" open":""}" onclick="toggleDrawer('${t.id}')">
       <td><span class="badge${isOver?" rev":""}" title="Trade #${ord.num} of ${ord.tot} on this NY day">#${ord.num}</span></td>
@@ -671,7 +837,7 @@ function tradesList(a,tl,grouped=true){
       <td class="${cls(t.pnl)}"><b>${money(t.pnl)}</b>${rMult?` <small>(${rMult})</small>`:""}</td>
       <td>${rulePill} ${moodBadge(t.mood)}</td>
       <td style="text-align:right;white-space:nowrap" onclick="event.stopPropagation()">
-        ${t.shot?`<a class=icon-link href="${esc(t.shot)}" target=_blank rel=noopener title="Open Chart">🔗 Chart</a> `:""}
+        ${shotsBadge}
         ${t.note?`<span title="${esc(t.note)}" style="margin-right:4px;opacity:.8">📝</span>`:""}
         <button class="ghost sm" onclick="toggleDrawer('${t.id}')" title="Details">${isOpen?"▲":"▼"}</button>
       </td>
@@ -681,11 +847,20 @@ function tradesList(a,tl,grouped=true){
       ${t.past?`<p style="margin:0 0 8px;color:var(--mut);font-size:13px">Imported as past trade.</p>`:`
       <div class=drawer-grid>
         <div class=drawer-box>
-          <small class=lbl>Setup & Emotion</small>
+          <small class=lbl>Setup, Emotion & Screenshots (${shots.length})</small>
           <div style="display:grid;gap:8px">
             <label style="font-size:12px;color:var(--mut)">Setup / Model<select onchange="note('${t.id}','setup',this.value).then(render)">${opt(SETUPS,t.setup)}</select></label>
             <label style="font-size:12px;color:var(--mut)">Emotion / Mindset<select onchange="note('${t.id}','mood',this.value).then(render)">${opt(MOODS,t.mood)}</select></label>
-            <label style="font-size:12px;color:var(--mut)">Chart Screenshot URL<input value="${esc(t.shot)}" placeholder="https://tradingview.com/..." oninput="shot('${t.id}',this)" onchange="shot('${t.id}',this,1)"></label>
+            <div>
+              <span style="font-size:12px;color:var(--mut);display:block">Chart Screenshots (Multiple allowed)</span>
+              <div class=ss-add>
+                <input id="ss-inp-${t.id}" placeholder="https://tradingview.com/..." onkeydown="if(event.key==='Enter')addTradeShot('${t.id}')">
+                <button class=sm onclick="addTradeShot('${t.id}')">+ Add</button>
+              </div>
+              <div class=ss-list>
+                ${shots.map((u,idx)=>`<div class=ss-item><a href="${esc(u)}" target=_blank rel=noopener>🔗 Chart #${idx+1} — ${esc(u)}</a><button class="del sm" style="padding:2px 6px" onclick="delTradeShot('${t.id}',${idx})" title="Remove">✕</button></div>`).join("")}
+              </div>
+            </div>
           </div>
         </div>
         <div class=drawer-box>
@@ -718,7 +893,6 @@ function tradesList(a,tl,grouped=true){
     return `<div class=scroll><table>${tblHead}${renderRows(tl)}</table></div>`;
   }
 
-  // Group trades by NY prop day (newest day first)
   const groupedFiltered=getDailyGroups(tl);
   const days=Object.keys(groupedFiltered).sort((a,b)=>b.localeCompare(a));
 
