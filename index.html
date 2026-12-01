@@ -44,7 +44,7 @@ button.del{background:rgba(242,109,109,.15);border-color:rgba(242,109,109,.4);co
 th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:middle}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
 td input,td select,td textarea{padding:5px 8px;width:100%;font-size:13px}
 td input[type=checkbox]{width:auto;min-width:0;padding:0;margin:0}
-.rlist{display:flex;flex-direction:column;gap:5px;white-space:normal;font-size:13px}
+.rlist{display:flex;flex-direction:column;gap:6px;white-space:normal;font-size:13px}
 .rlist label{display:flex;align-items:flex-start;gap:7px;cursor:pointer;color:var(--ink)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .form label{display:grid;gap:2px;color:var(--mut);font-size:13px}
@@ -56,6 +56,13 @@ td input[type=checkbox]{width:auto;min-width:0;padding:0;margin:0}
 .badge.warn{background:rgba(245,166,35,.18);color:#f7d08a}
 .badge.mood-calm{background:rgba(63,207,142,.15);color:#7ee2b4}
 .badge.mood-bad{background:rgba(242,109,109,.18);color:#f7a0a0}
+
+/* Category Tag Pills */
+.tag-Risk{background:rgba(242,109,109,.16);color:#f7a0a0}
+.tag-Entry{background:rgba(79,143,247,.18);color:#8ab8ff}
+.tag-Psychology{background:rgba(168,85,247,.18);color:#d8b4fe}
+.tag-Session{background:rgba(245,166,35,.18);color:#f7d08a}
+.tag-General{background:rgba(255,255,255,.08);color:#cbd5e1}
 
 /* Clean Trades Layout & Expandable Drawer */
 .flt-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--ln)}
@@ -76,6 +83,25 @@ tr.tdrawer td{background:rgba(10,14,22,.65);padding:12px 14px;border-bottom:1px 
 .drawer-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}
 .icon-link{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;background:rgba(79,143,247,.15);color:#7cb0ff;text-decoration:none;font-size:12px;font-weight:500}
 .icon-link:hover{background:rgba(79,143,247,.25)}
+
+/* Individual Rule Cards & Builder */
+.rule-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(10,14,22,.55);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:14px}
+.rule-add input{flex:1;min-width:210px}
+.rule-cards{display:grid;gap:10px}
+.rcard{background:rgba(13,18,28,.65);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
+.rcard:hover{border-color:#3b4861}
+.rcard.paused{opacity:.58;border-style:dashed}
+.rcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.rcard-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:200px}
+.rnum{background:rgba(79,143,247,.18);color:#8ab8ff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.rtext{font-size:15px;font-weight:500;color:var(--ink)}
+.rcard-btns{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.rcard-stat{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
+.rcard-stat .bar{flex:1;max-width:220px;height:6px}
+.presets{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}
+.preset-list{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.preset-btn{background:rgba(255,255,255,.04);border:1px solid var(--ln);color:var(--ink);font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer}
+.preset-btn:hover{border-color:var(--ac);background:rgba(79,143,247,.12)}
 </style></head>
 <body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
@@ -154,7 +180,63 @@ function map(rows){
 if(!FB.apiKey){$("#app").innerHTML='<div class=box><h2>Almost there</h2><p>Open index.html in a text editor and paste your Firebase config values at the top.</p></div>'}
 else{firebase.initializeApp(FB);db=firebase.firestore();firebase.auth().onAuthStateChanged(async u=>{U=u;u?await load():login()})}
 const base=()=>db.collection("users").doc(U.uid);
-async function load(){const[a,t,rs]=await Promise.all([base().collection("accounts").get(),base().collection("trades").get(),base().collection("settings").doc("rules").get().catch(()=>null)]);RL=rs&&rs.exists?(rs.data().text||""):"";A=a.docs.map(d=>({...d.data(),id:d.id}));T=t.docs.map(d=>({...d.data(),id:d.id}));if(!A.find(x=>x.id==sel))sel=A[0]?.id||"";if(!A.length)tab="acc";render()}
+
+/* ---------- Structured Rules Engine (Backward Compatible with Legacy Text & Indices) ---------- */
+let RL="",RITEMS=[],editRuleIdx=-1;
+const RULE_TAGS=["Risk","Entry","Psychology","Session","General"];
+const RULE_PRESETS=[
+  {text:"Max 2 trades per NY day",tag:"Risk"},
+  {text:"Wait for NY session confirmation",tag:"Session"},
+  {text:"Fixed risk per trade (no widening SL)",tag:"Risk"},
+  {text:"No trading 15 mins before/after Red Folder news",tag:"Session"},
+  {text:"Stop trading for the day after 2 consecutive losses",tag:"Psychology"},
+  {text:"Only take A+ setup from watchlist",tag:"Entry"}
+];
+
+function initRulesData(rs){
+  if(!rs||!rs.exists){RL="";RITEMS=[];return;}
+  const d=rs.data()||{};
+  RL=d.text||"";
+  if(Array.isArray(d.items)){
+    RITEMS=d.items.map((it,i)=>({
+      id:it.id||("r_"+i),
+      text:String(it.text||"").trim(),
+      tag:RULE_TAGS.includes(it.tag)?it.tag:"General",
+      active:it.active!==false
+    })).filter(it=>it.text);
+  }else{
+    // Auto-migrate legacy numbered text lines into individual rule cards without losing indices
+    const lines=RL.split("\n").map(l=>l.replace(/^\d+\.\s*/,"").trim()).filter(Boolean);
+    RITEMS=lines.map((txt,i)=>({id:"r_"+i,text:txt,tag:"General",active:true}));
+  }
+}
+
+async function persistRules(){
+  const activeTexts=RITEMS.filter(r=>r.active).map((r,i)=>`${i+1}. ${r.text}`);
+  RL=activeTexts.join("\n");
+  try{
+    await base().collection("settings").doc("rules").set({items:RITEMS,text:RL});
+  }catch(e){alert("Could not save rules: "+e.message)}
+}
+
+// Active rules list with their original index in RITEMS so historical trade rule indices stay 100% intact
+function activeRulesWithIdx(){
+  return RITEMS.map((r,idx)=>({...r,idx})).filter(r=>r.active);
+}
+
+async function load(){
+  const[a,t,rs]=await Promise.all([
+    base().collection("accounts").get(),
+    base().collection("trades").get(),
+    base().collection("settings").doc("rules").get().catch(()=>null)
+  ]);
+  initRulesData(rs);
+  A=a.docs.map(d=>({...d.data(),id:d.id}));
+  T=t.docs.map(d=>({...d.data(),id:d.id}));
+  if(!A.find(x=>x.id==sel))sel=A[0]?.id||"";
+  if(!A.length)tab="acc";
+  render();
+}
 function login(){document.body.dataset.tab="login";$("#app").innerHTML=`<div class=box><h1 class=brand>Edge Journal</h1><p class=sub>Login</p><input id=em type=email placeholder=Email autocomplete=username><input id=pw type=password placeholder=Password autocomplete=current-password><button onclick="auth(0)">Sign in</button><button class=ghost onclick="auth(1)">Create account</button><p id=err class=r></p></div>`}
 async function auth(n){try{const a=firebase.auth(),e=$("#em").value,p=$("#pw").value;n?await a.createUserWithEmailAndPassword(e,p):await a.signInWithEmailAndPassword(e,p)}catch(x){$("#err").textContent=x.message}}
 const cs=s=>{s=s.trim().replace(/%/g,"");if(!s||/^(nil|none|no|n\/a|na|-)$/i.test(s))return"Nil";const n=+s;return n>0&&n<=100?n:null};
@@ -186,11 +268,11 @@ function getDailyGroups(tl){
   });
   return by;
 }
-function isTradeFollowed(t,rl){
+function isTradeFollowed(t,actRules){
   if(t.past)return false;
   if(Array.isArray(t.rules)){
-    if(!rl.length)return t.rules.length>0;
-    return rl.every((_,i)=>t.rules.includes(i));
+    if(!actRules.length)return t.rules.length>0;
+    return actRules.every(r=>t.rules.includes(r.idx));
   }
   return t.follow=="Followed";
 }
@@ -212,9 +294,9 @@ function guardBanner(a,tl){
 
 /* ---------- Views ---------- */
 function stats(a,tl){
-  const rl=ruleList();
+  const actRules=activeRulesWithIdx();
   const maxT=a.maxTrades||2;
-  const fo=tl.filter(t=>!t.past),fy=fo.filter(t=>isTradeFollowed(t,rl)).length;
+  const fo=tl.filter(t=>!t.past),fy=fo.filter(t=>isTradeFollowed(t,actRules)).length;
   const by=getDailyGroups(tl);
   const dv=Object.values(by).map(arr=>arr.reduce((s,t)=>s+t.pnl,0));
 
@@ -288,16 +370,16 @@ const dq={};
 function sv(id,k,v){clearTimeout(dq[id+k]);dq[id+k]=setTimeout(()=>note(id,k,v).catch(e=>alert("Could not save: "+e.message)),400)}
 function shot(id,el,fin){const v=el.value.trim();if(v&&!/^https?:\/\//i.test(v)){if(fin){alert("Paste a full link that starts with https://");el.value=""}return}if(fin){clearTimeout(dq[id+"shot"]);note(id,"shot",v).then(render).catch(e=>alert("Could not save the link: "+e.message))}else sv(id,"shot",v)}
 
-/* ---------- Per-Rule Checkboxes ---------- */
+/* ---------- Per-Rule Checkboxes (Uses RITEMS Index) ---------- */
 async function toggleRule(id,idx,checked){
   const t=T.find(x=>x.id==id);if(!t)return;
-  const rl=ruleList();
-  let arr=Array.isArray(t.rules)?[...t.rules]:(t.follow=="Followed"?rl.map((_,i)=>i):[]);
+  const actRules=activeRulesWithIdx();
+  let arr=Array.isArray(t.rules)?[...t.rules]:(t.follow=="Followed"?actRules.map(r=>r.idx):[]);
   if(checked&&!arr.includes(idx))arr.push(idx);
   if(!checked)arr=arr.filter(x=>x!==idx);
   arr.sort((a,b)=>a-b);
   t.rules=arr;
-  const allOk=rl.length>0&&rl.every((_,i)=>arr.includes(i));
+  const allOk=actRules.length>0&&actRules.every(r=>arr.includes(r.idx));
   t.follow=allOk?"Followed":"";
   try{
     await base().collection("trades").doc(id).update({rules:arr,follow:t.follow});
@@ -305,14 +387,159 @@ async function toggleRule(id,idx,checked){
   }catch(e){alert("Could not save rule: "+e.message)}
 }
 
-/* ---------- Rules Editor ---------- */
-const rf=a=>{if(!a.value){a.value="1. ";a.setSelectionRange(3,3)}};
-function rk(e,a){if(e.key!="Enter"||e.shiftKey)return;e.preventDefault();const p=a.selectionStart,n=a.value.slice(0,p).split("\n").length+1,s="\n"+n+". ";a.value=a.value.slice(0,p)+s+a.value.slice(p);a.setSelectionRange(p+s.length,p+s.length);fit(a);a.oninput&&a.oninput()}
-function rb(a){const L=a.value.split("\n").filter(l=>l.trim()&&!/^\d+\.\s*$/.test(l.trim())).map((l,i)=>(i+1)+". "+l.replace(/^\d+\.\s*/,""));a.value=L.join("\n");fit(a);a.oninput&&a.oninput()}
-let RL="",adding=false,editTrId="";
-const ruleList=()=>RL.split("\n").map(l=>l.replace(/^\d+\.\s*/,"").trim()).filter(Boolean);
-function saveRules(v){RL=v;clearTimeout(dq.rl);dq.rl=setTimeout(()=>base().collection("settings").doc("rules").set({text:v}).catch(e=>alert("Could not save rules: "+e.message)),400)}
-const rulesTab=()=>`<div class=panel><h3>My trading rules</h3><p style="color:var(--mut)">Write one rule per line. Press Enter for the next number. Every rule appears as an individual checkbox on each trade so you can see exactly which rule broke.</p><textarea class=nt rows=4 placeholder="1. Max 2 trades per day&#10;2. Wait for NY session confirmation&#10;3. Fixed risk per trade" style="max-width:560px;min-height:110px;overflow:hidden" onfocus="rf(this)" onkeydown="rk(event,this)" onblur="rb(this)" oninput="fit(this);saveRules(this.value)">${esc(RL)}</textarea></div>`;
+/* ---------- Individual Rule Cards Manager ---------- */
+let adding=false,editTrId="";
+
+async function addRuleItem(presetText="",presetTag=""){
+  const txt=(presetText||($("#nr-txt")?$("#nr-txt").value:"")).trim();
+  const tag=presetTag||($("#nr-tag")?$("#nr-tag").value:"General");
+  if(!txt)return alert("Write a rule first.");
+  RITEMS.push({id:"r_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),text:txt,tag:RULE_TAGS.includes(tag)?tag:"General",active:true});
+  await persistRules();
+  render();
+}
+
+function startEditRule(i){
+  editRuleIdx=i;
+  render();
+  const el=$("#er-txt-"+i);
+  if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}
+}
+
+async function saveEditRule(i){
+  const txt=($("#er-txt-"+i)?$("#er-txt-"+i).value:"").trim();
+  const tag=$("#er-tag-"+i)?$("#er-tag-"+i).value:"General";
+  if(!txt)return alert("Rule text cannot be empty.");
+  RITEMS[i].text=txt;
+  RITEMS[i].tag=RULE_TAGS.includes(tag)?tag:"General";
+  editRuleIdx=-1;
+  await persistRules();
+  render();
+}
+
+async function toggleRuleActive(i){
+  RITEMS[i].active=!RITEMS[i].active;
+  await persistRules();
+  render();
+}
+
+// Reorder rules and remap existing trade rule indices cleanly so historical checkmarks never shift
+async function moveRule(i,dir){
+  const j=i+dir;
+  if(j<0||j>=RITEMS.length)return;
+  [RITEMS[i],RITEMS[j]]=[RITEMS[j],RITEMS[i]];
+  if(editRuleIdx===i)editRuleIdx=j;
+  else if(editRuleIdx===j)editRuleIdx=i;
+
+  const swapIdx=idx=>idx===i?j:idx===j?i:idx;
+  const affected=T.filter(t=>Array.isArray(t.rules)&&(t.rules.includes(i)||t.rules.includes(j)));
+  affected.forEach(t=>{
+    t.rules=t.rules.map(swapIdx).sort((a,b)=>a-b);
+  });
+
+  await persistRules();
+  if(affected.length){
+    const col=base().collection("trades");
+    for(let k=0;k<affected.length;k+=400){
+      const b=db.batch();
+      affected.slice(k,k+400).forEach(t=>b.update(col.doc(t.id),{rules:t.rules}));
+      await b.commit();
+    }
+  }
+  render();
+}
+
+async function deleteRuleItem(i){
+  const r=RITEMS[i];
+  if(!r||!confirm(`Delete rule "${r.text}"?`))return;
+  RITEMS.splice(i,1);
+  if(editRuleIdx===i)editRuleIdx=-1;
+  else if(editRuleIdx>i)editRuleIdx--;
+
+  // Remap stored indices on trades so remaining rules keep their exact checkmarks
+  const affected=T.filter(t=>Array.isArray(t.rules)&&t.rules.some(idx=>idx>=i));
+  affected.forEach(t=>{
+    t.rules=t.rules.filter(idx=>idx!==i).map(idx=>idx>i?idx-1:idx);
+  });
+
+  await persistRules();
+  if(affected.length){
+    const col=base().collection("trades");
+    for(let k=0;k<affected.length;k+=400){
+      const b=db.batch();
+      affected.slice(k,k+400).forEach(t=>b.update(col.doc(t.id),{rules:t.rules}));
+      await b.commit();
+    }
+  }
+  render();
+}
+
+function rulesTab(){
+  const accTrades=T.filter(t=>t.acc==sel&&!t.past);
+  const totTrades=accTrades.length;
+  const activeCount=RITEMS.filter(r=>r.active).length;
+
+  const cardsHtml=RITEMS.length
+    ? `<div class=rule-cards>${RITEMS.map((r,i)=>{
+        const followedCnt=totTrades?accTrades.filter(t=>Array.isArray(t.rules)?t.rules.includes(i):t.follow=="Followed").length:0;
+        const pct=totTrades?Math.round(followedCnt/totTrades*100):0;
+        const barCol=pct>=80?"var(--g)":pct>=50?"var(--w)":"var(--r)";
+
+        if(editRuleIdx===i){
+          return `<div class=rcard style="border-color:var(--ac)">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class=rnum>#${i+1}</span>
+              <input id="er-txt-${i}" value="${esc(r.text)}" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')saveEditRule(${i})">
+              <select id="er-tag-${i}">${RULE_TAGS.map(tg=>`<option${tg==r.tag?" selected":""}>${tg}</option>`).join("")}</select>
+              <button class=sm onclick="saveEditRule(${i})">Save</button>
+              <button class="ghost sm" onclick="editRuleIdx=-1;render()">Cancel</button>
+            </div>
+          </div>`;
+        }
+
+        return `<div class="rcard${r.active?"":" paused"}">
+          <div class=rcard-top>
+            <div class=rcard-left>
+              <span class=rnum>#${i+1}</span>
+              <span class="badge tag-${r.tag}">${r.tag}</span>
+              <span class=rtext>${esc(r.text)}</span>
+              ${r.active?"":`<span class="badge warn">Paused</span>`}
+            </div>
+            <div class=rcard-btns>
+              <button class="ghost sm" onclick="moveRule(${i},-1)" ${i===0?"disabled style='opacity:.35;cursor:default'":""} title="Move Up">⬆️</button>
+              <button class="ghost sm" onclick="moveRule(${i},1)" ${i===RITEMS.length-1?"disabled style='opacity:.35;cursor:default'":""} title="Move Down">⬇️</button>
+              <button class="ghost sm" onclick="toggleRuleActive(${i})" title="${r.active?"Pause rule":"Activate rule"}">${r.active?"⏸️ Pause":"▶️ Activate"}</button>
+              <button class="ghost sm" onclick="startEditRule(${i})" title="Edit rule">✏️</button>
+              <button class="del sm" onclick="deleteRuleItem(${i})" title="Delete rule">🗑️</button>
+            </div>
+          </div>
+          <div class=rcard-stat>
+            <span>Compliance (${sel?"Current Account":"All"}): <b style="color:var(--ink)">${totTrades?`${pct}% (${followedCnt}/${totTrades} trades)`:"No trades yet"}</b></span>
+            ${totTrades?`<div class=bar><i style="width:${pct}%;background:${barCol}"></i></div>`:""}
+          </div>
+        </div>`;
+      }).join("")}</div>`
+    : `<p style="color:var(--mut);margin:8px 0">No rules created yet. Add your first rule above or pick a preset below.</p>`;
+
+  const availablePresets=RULE_PRESETS.filter(p=>!RITEMS.some(r=>r.text.toLowerCase()===p.text.toLowerCase()));
+  const presetsHtml=availablePresets.length
+    ? `<div class=presets><small style="color:var(--mut);font-weight:600">⚡ Quick-Add Prop Trading Presets (1-Click):</small><div class=preset-list>${availablePresets.map(p=>`<button class=preset-btn onclick="addRuleItem('${esc(p.text)}','${p.tag}')">+ ${esc(p.text)} <span class="badge tag-${p.tag}" style="margin-left:4px">${p.tag}</span></button>`).join("")}</div></div>`
+    : "";
+
+  return `<div class=panel>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <div><h3 style="margin:0">My Trading Rules</h3><small style="color:var(--mut)">Every active rule appears as an individual checkbox inside your Trades checklist with live compliance tracking.</small></div>
+      <span class="badge ok">${activeCount} Active / ${RITEMS.length} Total</span>
+    </div>
+    <div class=rule-add>
+      <input id=nr-txt placeholder="Write a new rule (e.g., Max 2 trades per NY day)..." onkeydown="if(event.key==='Enter')addRuleItem()">
+      <select id=nr-tag>${RULE_TAGS.map(tg=>`<option value="${tg}">${tg}</option>`).join("")}</select>
+      <button onclick="addRuleItem()">+ Add Rule</button>
+    </div>
+    ${cardsHtml}
+    ${presetsHtml}
+  </div>`;
+}
 
 /* ---------- Add / Edit / Delete Trade (Direct NY Wall-Clock Time) ---------- */
 function openTradeForm(id=""){
@@ -407,7 +634,7 @@ function trades(a,tl){
 
 function tradesList(a,tl,grouped=true){
   if(!tl.length)return"<p style='color:var(--mut)'>No trades match this filter.</p>";
-  const rl=ruleList(),maxT=a.maxTrades||2;
+  const actRules=activeRulesWithIdx(),maxT=a.maxTrades||2;
   const allAccTrades=T.filter(x=>x.acc==a.id);
   const fullBy=getDailyGroups(allAccTrades);
   const dayOrder={};
@@ -418,21 +645,22 @@ function tradesList(a,tl,grouped=true){
     const isOver=ord.num>maxT;
     const isOpen=expId===t.id;
     const rMult=t.risk>0?((t.pnl/t.risk)>=0?"+":"")+(t.pnl/t.risk).toFixed(2)+"R":"";
-    const checkedArr=Array.isArray(t.rules)?t.rules:(t.follow=="Followed"?rl.map((_,i)=>i):[]);
+    const rawChecked=Array.isArray(t.rules)?t.rules:(t.follow=="Followed"?actRules.map(r=>r.idx):[]);
+    const activeCheckedCount=actRules.filter(r=>rawChecked.includes(r.idx)).length;
 
-    // Rules score pill
+    // Rules score pill (based on active rules)
     let rulePill=`<span style="color:var(--mut)">-</span>`;
     if(!t.past){
-      if(rl.length){
-        const ok=checkedArr.length===rl.length;
-        rulePill=`<span class="badge ${ok?"ok":checkedArr.length?"warn":""}">${checkedArr.length}/${rl.length}${ok?" ✔":""}</span>`;
+      if(actRules.length){
+        const ok=activeCheckedCount===actRules.length;
+        rulePill=`<span class="badge ${ok?"ok":activeCheckedCount?"warn":""}">${activeCheckedCount}/${actRules.length}${ok?" ✔":""}</span>`;
       }else{
         rulePill=t.follow=="Followed"?`<span class="badge ok">✔ Followed</span>`:`<span style="color:var(--mut)">-</span>`;
       }
     }
 
-    const rulesChecklistHtml=rl.length
-      ? `<div class=rlist>${rl.map((r,i)=>`<label><input type=checkbox ${checkedArr.includes(i)?"checked":""} onchange="toggleRule('${t.id}',${i},this.checked)"><span>${i+1}. ${esc(r)}</span></label>`).join("")}</div>`
+    const rulesChecklistHtml=actRules.length
+      ? `<div class=rlist>${actRules.map(r=>`<label><input type=checkbox ${rawChecked.includes(r.idx)?"checked":""} onchange="toggleRule('${t.id}',${r.idx},this.checked)"><span><b style="color:var(--mut)">#${r.idx+1}</b> <span class="badge tag-${r.tag}" style="font-size:10px;padding:1px 5px">${r.tag}</span> ${esc(r.text)}</span></label>`).join("")}</div>`
       : `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type=checkbox ${t.follow=="Followed"?"checked":""} onchange="note('${t.id}','follow',this.checked?'Followed':'').then(render)"> All rules followed</label>`;
 
     const mainRow=`<tr class="trow${isOpen?" open":""}" onclick="toggleDrawer('${t.id}')">
@@ -461,7 +689,10 @@ function tradesList(a,tl,grouped=true){
           </div>
         </div>
         <div class=drawer-box>
-          <small class=lbl>Rules Checklist</small>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <small class=lbl style="margin:0">Rules Checklist</small>
+            <a href="#" onclick="event.preventDefault();tab='rl';render()" style="font-size:11px;color:var(--ac);text-decoration:none">Manage Rules →</a>
+          </div>
           ${rulesChecklistHtml}
         </div>
         <div class=drawer-box>
